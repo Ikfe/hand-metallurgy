@@ -3,5 +3,21 @@
   "block.hand_metallurgy.charcoal_heap": "Charcoal Block",
   "message.hand_metallurgy.lit": "The clamp is catching. Close the hole within 30 seconds",
   "message.hand_metallurgy.already_lit": "This clamp is already smouldering",
-  "itemGroup.hand_metallurgy": "Hand Metallurgy"
+  "itemGroup.hand_metallurgy": "Hand Metallurgy",
+  "block.hand_metallurgy.fired_clay": "Fired Clay",
+  "block.hand_metallurgy.clay_plug": "Clay Shutter",
+  "block.hand_metallurgy.clay_chimney": "Clay Chimney",
+  "block.hand_metallurgy.clay_tuyere": "Clay Tuyere",
+  "block.hand_metallurgy.furnace_core": "Firebox",
+  "block.hand_metallurgy.bellows": "Bellows",
+  "message.hand_metallurgy.furnace.unchecked": "Structure not checked yet",
+  "message.hand_metallurgy.furnace.full": "The firebox is full",
+  "message.hand_metallurgy.furnace.no_charcoal": "No charcoal in the firebox",
+  "message.hand_metallurgy.furnace.lit": "The firebox is lit",
+  "message.hand_metallurgy.furnace.no_chimney": "A clay chimney is needed above the firebox",
+  "message.hand_metallurgy.furnace.bad_wall": "Missing clay block or wrong block at %s, %s, %s",
+  "message.hand_metallurgy.furnace.bad_ring": "The middle layer needs a window (empty or shuttered), a tuyere and two clay walls",
+  "message.hand_metallurgy.furnace.baked": "furnace baked",
+  "message.hand_metallurgy.furnace.unbaked": "furnace unbaked, needs firing",
+  "message.hand_metallurgy.furnace.status": "Structure OK, %s. Charcoal: %s of %s"
 }

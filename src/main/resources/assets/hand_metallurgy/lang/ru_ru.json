@@ -3,5 +3,21 @@
   "block.hand_metallurgy.charcoal_heap": "Блок древесного угля",
   "message.hand_metallurgy.lit": "Куча разгорается. Закройте отверстие за 30 секунд",
   "message.hand_metallurgy.already_lit": "Эта куча уже тлеет",
-  "itemGroup.hand_metallurgy": "Ручная металлургия"
+  "itemGroup.hand_metallurgy": "Ручная металлургия",
+  "block.hand_metallurgy.fired_clay": "Обожжённая глина",
+  "block.hand_metallurgy.clay_plug": "Глиняная заслонка",
+  "block.hand_metallurgy.clay_chimney": "Глиняный дымоход",
+  "block.hand_metallurgy.clay_tuyere": "Глиняная фурма",
+  "block.hand_metallurgy.furnace_core": "Топка",
+  "block.hand_metallurgy.bellows": "Мехи",
+  "message.hand_metallurgy.furnace.unchecked": "Постройка ещё не проверена",
+  "message.hand_metallurgy.furnace.full": "Топка полна",
+  "message.hand_metallurgy.furnace.no_charcoal": "В топке нет угля",
+  "message.hand_metallurgy.furnace.lit": "Топка разожжена",
+  "message.hand_metallurgy.furnace.no_chimney": "Над топкой нужен глиняный дымоход",
+  "message.hand_metallurgy.furnace.bad_wall": "Не хватает глиняного блока или стоит не тот: %s, %s, %s",
+  "message.hand_metallurgy.furnace.bad_ring": "В среднем слое нужны: окошко (пустое место или заслонка), фурма и две глиняные стенки",
+  "message.hand_metallurgy.furnace.baked": "печь обожжена",
+  "message.hand_metallurgy.furnace.unbaked": "печь сырая, нужен обжиг",
+  "message.hand_metallurgy.furnace.status": "Постройка в порядке, %s. Угля: %s из %s"
 }
