@@ -1,10 +1,184 @@
 {
-  "variants": {
-    "fired=false": {
-      "model": "hand_metallurgy:block/clay_chimney"
+  "multipart": [
+    {
+      "when": {
+        "fired": "false"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_post"
+      }
     },
-    "fired=true": {
-      "model": "hand_metallurgy:block/clay_chimney_fired"
+    {
+      "when": {
+        "fired": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm"
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner"
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "fired": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_post_fired"
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm_fired"
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm_fired",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm_fired",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_arm_fired",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner_fired"
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner_fired",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner_fired",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_corner_fired",
+        "y": 270
+      }
     }
-  }
+  ]
 }

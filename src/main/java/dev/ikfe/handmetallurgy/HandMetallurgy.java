@@ -16,5 +16,6 @@ public class HandMetallurgy {
         NeoForge.EVENT_BUS.addListener(ClampEvents::onRightClick);
         NeoForge.EVENT_BUS.addListener(ClampEvents::onLevelTick);
         NeoForge.EVENT_BUS.addListener(Fuel::onBurnTime);
+        NeoForge.EVENT_BUS.addListener(TrayEvents::onRightClick);
     }
 }

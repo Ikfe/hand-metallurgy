@@ -6,12 +6,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "hand_metallurgy:furnace_core"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
+          "name": "minecraft:clay_ball",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 4
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "hand_metallurgy:furnace_core",
+              "properties": {
+                "fired": "false"
+              }
+            }
+          ]
         }
       ]
     }

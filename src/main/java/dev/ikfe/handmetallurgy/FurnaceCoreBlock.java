@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -20,22 +21,49 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The fire chamber in the middle of the furnace. heat 0..4 only changes how the fire looks and how bright it is. */
+/**
+ * Low clay tray (a quarter of a block) that sits on a clay block. Charcoal lies in it and the crucible
+ * stands in the middle. heat = fire colour, fuel = how much charcoal is visible, lit = flames shown,
+ * fired = unfired or baked clay.
+ */
 public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final IntegerProperty HEAT = IntegerProperty.create("heat", 0, 4);
-    public static final int[] LIGHT = {0, 4, 8, 11, 15};
+    public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, 3);
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty FIRED = BooleanProperty.create("fired");
+    public static final int[] LIGHT = {0, 5, 9, 12, 15};
+
+    private static final VoxelShape TRAY = Block.box(0, 0, 0, 16, 4, 16);
 
     public FurnaceCoreBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(HEAT, 0));
+        registerDefaultState(stateDefinition.any().setValue(HEAT, 0).setValue(FUEL, 0)
+                .setValue(LIT, false).setValue(FIRED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HEAT);
+        builder.add(HEAT, FUEL, LIT, FIRED);
+    }
+
+    /** The whole cell can be aimed at (to reach the tray through the window), but you can walk over the tray. */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.block();
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+                                           CollisionContext context) {
+        return TRAY;
     }
 
     @Override

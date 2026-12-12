@@ -50,7 +50,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
     /** Checks the 3x3x3 structure. Returns null when it is fine, otherwise the reason. */
     private Component scan(ServerLevel level) {
         BlockPos c = worldPosition;
-        boolean unfiredFound = false;
+        BlockState own = level.getBlockState(c);
+        boolean unfiredFound = own.is(ModBlocks.FURNACE_CORE.get()) && !own.getValue(FurnaceCoreBlock.FIRED);
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -161,16 +162,28 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
             }
         }
 
-        int heat = temp < 100 ? 0 : temp < 600 ? 1 : temp < 1000 ? 2 : temp < 1200 ? 3 : 4;
-        BlockState current = level.getBlockState(worldPosition);
-        if (current.is(ModBlocks.FURNACE_CORE.get()) && current.getValue(FurnaceCoreBlock.HEAT) != heat) {
-            level.setBlock(worldPosition, current.setValue(FurnaceCoreBlock.HEAT, heat), 3);
-        }
+        syncState(level);
         if (lit && valid) {
             effects(level);
         }
         if (age % 20 == 0) {
             setChanged();
+        }
+    }
+
+    /** Pushes fire colour, visible charcoal and flames into the block state. */
+    private void syncState(ServerLevel level) {
+        BlockState current = level.getBlockState(worldPosition);
+        if (!current.is(ModBlocks.FURNACE_CORE.get())) {
+            return;
+        }
+        int heat = temp < 100 ? 0 : temp < 600 ? 1 : temp < 1000 ? 2 : temp < 1200 ? 3 : 4;
+        int pieces = charcoal + (lit && burnLeft > 0 ? 1 : 0);
+        int fuel = pieces == 0 ? 0 : pieces <= 2 ? 1 : pieces <= 5 ? 2 : 3;
+        BlockState next = current.setValue(FurnaceCoreBlock.HEAT, heat)
+                .setValue(FurnaceCoreBlock.FUEL, fuel).setValue(FurnaceCoreBlock.LIT, lit);
+        if (!next.equals(current)) {
+            level.setBlock(worldPosition, next, 3);
         }
     }
 
@@ -212,6 +225,10 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
                     }
                 }
             }
+        }
+        BlockState own = level.getBlockState(c);
+        if (own.is(ModBlocks.FURNACE_CORE.get())) {
+            level.setBlock(c, own.setValue(FurnaceCoreBlock.FIRED, true), 3);
         }
         for (BlockPos p = c.above(2); level.getBlockState(p).is(ModBlocks.CLAY_CHIMNEY.get()); p = p.above()) {
             level.setBlock(p, level.getBlockState(p).setValue(ChimneyBlock.FIRED, true), 3);

@@ -1,19 +1,191 @@
 {
-  "variants": {
-    "heat=0": {
-      "model": "hand_metallurgy:block/furnace_core_0"
+  "multipart": [
+    {
+      "when": {
+        "fired": "false"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_tray"
+      }
     },
-    "heat=1": {
-      "model": "hand_metallurgy:block/furnace_core_1"
+    {
+      "when": {
+        "fired": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_tray_fired"
+      }
     },
-    "heat=2": {
-      "model": "hand_metallurgy:block/furnace_core_2"
+    {
+      "when": {
+        "fuel": "1",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_1_0"
+      }
     },
-    "heat=3": {
-      "model": "hand_metallurgy:block/furnace_core_3"
+    {
+      "when": {
+        "fuel": "1",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_1_1"
+      }
     },
-    "heat=4": {
-      "model": "hand_metallurgy:block/furnace_core_4"
+    {
+      "when": {
+        "fuel": "1",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_1_2"
+      }
+    },
+    {
+      "when": {
+        "fuel": "1",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_1_3"
+      }
+    },
+    {
+      "when": {
+        "fuel": "1",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_1_4"
+      }
+    },
+    {
+      "when": {
+        "fuel": "2",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_2_0"
+      }
+    },
+    {
+      "when": {
+        "fuel": "2",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_2_1"
+      }
+    },
+    {
+      "when": {
+        "fuel": "2",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_2_2"
+      }
+    },
+    {
+      "when": {
+        "fuel": "2",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_2_3"
+      }
+    },
+    {
+      "when": {
+        "fuel": "2",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_2_4"
+      }
+    },
+    {
+      "when": {
+        "fuel": "3",
+        "heat": "0"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_3_0"
+      }
+    },
+    {
+      "when": {
+        "fuel": "3",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_3_1"
+      }
+    },
+    {
+      "when": {
+        "fuel": "3",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_3_2"
+      }
+    },
+    {
+      "when": {
+        "fuel": "3",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_3_3"
+      }
+    },
+    {
+      "when": {
+        "fuel": "3",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_bed_3_4"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "heat": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_flame_1"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "heat": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_flame_2"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "heat": "3"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_flame_3"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "heat": "4"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_flame_4"
+      }
     }
-  }
+  ]
 }
