@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="hand_metallurgy"
+version="${mod_version}"
+displayName="Hand Metallurgy"
+authors="ikfe"
+description='''Ручная металлургия для ранней игры.'''
+
+[[dependencies.hand_metallurgy]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.hand_metallurgy]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
