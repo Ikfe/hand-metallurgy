@@ -6,7 +6,7 @@ import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 /** Charcoal is light and porous, so it burns out faster than coal (coal: 1600 ticks). */
 public final class Fuel {
     private static final int CHARCOAL = 1200;              // 6 items instead of 8
-    private static final int CHARCOAL_BLOCK = 12000;       // 60 items; a coal block gives 80
+    private static final int CHARCOAL_BLOCK = 6400;        // 32 items
 
     private Fuel() {
     }

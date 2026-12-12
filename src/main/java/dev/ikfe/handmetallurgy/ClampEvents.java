@@ -139,6 +139,7 @@ public final class ClampEvents {
         if (clamp.age < WARM_AFTER) {
             return;
         }
+        boolean cooling = clamp.age >= clamp.burnTime();
         boolean hot = clamp.age >= HOT_AFTER;
         if (!hot && clamp.age % 40 != 0) {
             return;
@@ -151,7 +152,8 @@ public final class ClampEvents {
             }
         }
         for (LivingEntity entity : touching) {
-            entity.hurt(level.damageSources().inFire(), 1.0F);
+            // While cooling down the heat does half the damage of fire.
+            entity.hurt(level.damageSources().inFire(), cooling ? 0.5F : 1.0F);
         }
     }
 

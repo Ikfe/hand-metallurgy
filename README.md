@@ -2,6 +2,6 @@
 
 Ручная металлургия для ранней игры. Minecraft 1.21.1, NeoForge.
 
-## [⬇ Скачать свежую версию (.jar)](https://github.com/Ikfe/hand-metallurgy/releases/latest/download/hand-metallurgy.jar)
+## [⬇ Скачать свежую версию](https://github.com/Ikfe/hand-metallurgy/releases/latest)
 
-Положите файл в папку mods вместо старого. Все прошлые сборки лежат в разделе [Releases](https://github.com/Ikfe/hand-metallurgy/releases).
+Откройте ссылку и скачайте файл `.jar` из блока Assets. Старый jar из папки mods удалите. Все прошлые сборки лежат в разделе [Releases](https://github.com/Ikfe/hand-metallurgy/releases).

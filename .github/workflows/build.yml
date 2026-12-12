@@ -28,7 +28,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp build/libs/hand-metallurgy-*.jar hand-metallurgy.jar
-          gh release create "build-${{ github.run_number }}" hand-metallurgy.jar \
-            --target "${{ github.sha }}" --title "Сборка ${{ github.run_number }}" \
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          gh release create "build-${{ github.run_number }}" "build/libs/hand-metallurgy-$version.jar" \
+            --target "${{ github.sha }}" --title "Hand Metallurgy $version" \
             --generate-notes --latest
