@@ -17,19 +17,50 @@ import java.util.Set;
 
 /** One burning (or finished) charcoal clamp. */
 public class Clamp {
-    public static final int MIN_LOGS = 4;
     public static final int MAX_LOGS = 64;
     public static final TagKey<Block> COVER = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(HandMetallurgy.MOD_ID, "clamp_cover"));
 
     final Set<BlockPos> logs;
+    /** Cover and pile positions that get hot while they still hold earth, wood or charcoal. */
+    final Set<BlockPos> heat;
+    final int size;
     int age;
     double loss;
 
-    Clamp(Set<BlockPos> logs, int age, double loss) {
+    Clamp(Set<BlockPos> logs, Set<BlockPos> heat, int size, int age, double loss) {
         this.logs = logs;
+        this.heat = heat;
+        this.size = size;
         this.age = age;
         this.loss = loss;
+    }
+
+    /** 2 minutes for one log, 15 minutes for 64. */
+    int burnTime() {
+        return scale(2 * 60 * 20, 15 * 60 * 20);
+    }
+
+    /** Stays hot when ready: 1 minute for one log, 5 minutes for 64. */
+    int coolTime() {
+        return scale(60 * 20, 5 * 60 * 20);
+    }
+
+    private int scale(int one, int full) {
+        return one + (int) Math.round((full - one) * (size - 1) / (double) (MAX_LOGS - 1));
+    }
+
+    /** Remembers the pile and the earth touching it (the ground below is not heated). */
+    void collectHeat(Level level) {
+        for (BlockPos pos : logs) {
+            heat.add(pos);
+            for (Direction dir : Direction.values()) {
+                BlockPos next = pos.relative(dir);
+                if (dir != Direction.DOWN && level.getBlockState(next).is(COVER)) {
+                    heat.add(next.immutable());
+                }
+            }
+        }
     }
 
     public static boolean isWood(BlockState state) {

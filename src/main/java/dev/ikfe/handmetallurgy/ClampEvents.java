@@ -19,21 +19,23 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 public final class ClampEvents {
     private static final int STEP = 10;                    // ticks between updates
     private static final int GRACE = 30 * 20;              // time to close the lighting hole
-    private static final int BURN_TIME = 5 * 60 * 20;      // ready after 5 minutes
-    private static final int SMOKE_AFTER = 5 * 60 * 20;    // ready signal lasts 5 more minutes
-    private static final double LOSS_PER_FACE = 0.001;     // share of wood lost per open face per step
+    private static final int WARM_AFTER = 10 * 20;         // earth starts to hurt a little
+    private static final int HOT_AFTER = 60 * 20;          // earth hurts like fire
+    private static final double OPEN_FACE_LOSS = 0.5;      // share lost if one face stays open all along
     private static final ParticleOptions BLUE_HAZE =
             new DustParticleOptions(new Vector3f(0.55F, 0.68F, 0.9F), 2.0F);
 
@@ -66,12 +68,9 @@ public final class ClampEvents {
             player.displayClientMessage(Component.translatable("message.hand_metallurgy.already_lit"), true);
             return;
         }
-        if (pile.size() < Clamp.MIN_LOGS) {
-            player.displayClientMessage(
-                    Component.translatable("message.hand_metallurgy.too_small", Clamp.MIN_LOGS), true);
-            return;
-        }
-        data.clamps.add(new Clamp(pile, 0, 0));
+        Clamp lit = new Clamp(pile, new LinkedHashSet<>(), pile.size(), 0, 0);
+        lit.collectHeat(server);
+        data.clamps.add(lit);
         data.setDirty();
         server.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         if (stack.is(Items.FIRE_CHARGE)) {
@@ -102,33 +101,57 @@ public final class ClampEvents {
         Iterator<Clamp> iterator = data.clamps.iterator();
         while (iterator.hasNext()) {
             Clamp clamp = iterator.next();
-            // Paused while any part of the pile is unloaded.
-            if (!clamp.logs.stream().allMatch(p -> level.isLoaded(p) && level.isLoaded(p.offset(1, 0, 1))
-                    && level.isLoaded(p.offset(-1, 0, -1)))) {
+            // Paused while any part of the clamp is unloaded.
+            if (!clamp.logs.stream().allMatch(level::isLoaded) || !clamp.heat.stream().allMatch(level::isLoaded)) {
                 continue;
             }
-            boolean ready = clamp.age >= BURN_TIME;
+            int burnTime = clamp.burnTime();
+            boolean ready = clamp.age >= burnTime;
             clamp.logs.removeIf(p -> ready
                     ? !level.getBlockState(p).is(ModBlocks.CHARCOAL_HEAP.get())
                     : !Clamp.isWood(level.getBlockState(p)));
             clamp.age += STEP;
             data.setDirty();
-            if (clamp.logs.isEmpty() || clamp.age >= BURN_TIME + SMOKE_AFTER) {
+            if (!ready && clamp.logs.isEmpty() || clamp.age >= burnTime + clamp.coolTime()) {
                 iterator.remove();
                 continue;
             }
             if (!ready) {
+                clamp.collectHeat(level);
                 if (clamp.age > GRACE) {
-                    clamp.loss = Math.min(1.0, clamp.loss + Clamp.openFaces(level, clamp.logs) * LOSS_PER_FACE);
+                    double perStep = OPEN_FACE_LOSS * STEP / (burnTime - GRACE);
+                    clamp.loss = Math.min(1.0, clamp.loss + Clamp.openFaces(level, clamp.logs) * perStep);
                 }
-                if (clamp.age >= BURN_TIME) {
+                if (clamp.age >= burnTime) {
                     soot(level, clamp, 2, 1.0F);
                     finish(level, clamp);
-                } else if (clamp.age % 200 == 0 && clamp.age >= BURN_TIME / 3) {
-                    soot(level, clamp, 1, clamp.age >= BURN_TIME * 2 / 3 ? 0.6F : 0.2F);
+                } else if (clamp.age % 200 == 0 && clamp.age >= burnTime / 3) {
+                    soot(level, clamp, 1, clamp.age >= burnTime * 2 / 3 ? 0.6F : 0.2F);
                 }
             }
+            burnTouching(level, clamp);
             smoke(level, clamp);
+        }
+    }
+
+    /** Contact damage from hot earth and charcoal. Fire damage without setting anyone alight. */
+    private static void burnTouching(ServerLevel level, Clamp clamp) {
+        if (clamp.age < WARM_AFTER) {
+            return;
+        }
+        boolean hot = clamp.age >= HOT_AFTER;
+        if (!hot && clamp.age % 40 != 0) {
+            return;
+        }
+        Set<LivingEntity> touching = new LinkedHashSet<>();
+        for (BlockPos pos : clamp.heat) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(Clamp.COVER) || Clamp.isWood(state) || state.is(ModBlocks.CHARCOAL_HEAP.get())) {
+                touching.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(0.05)));
+            }
+        }
+        for (LivingEntity entity : touching) {
+            entity.hurt(level.damageSources().inFire(), 1.0F);
         }
     }
 
@@ -152,7 +175,8 @@ public final class ClampEvents {
 
     private static void finish(ServerLevel level, Clamp clamp) {
         List<BlockPos> order = new ArrayList<>(clamp.logs);
-        int burnt = (int) Math.round(order.size() * clamp.loss);
+        // The random part keeps small piles fair: half a log lost means a 50% chance.
+        int burnt = Math.min(order.size(), (int) (order.size() * clamp.loss + level.getRandom().nextDouble()));
         for (int i = 0; i < burnt; i++) {
             BlockPos gone = order.remove(level.getRandom().nextInt(order.size()));
             level.setBlockAndUpdate(gone, Blocks.AIR.defaultBlockState());
@@ -171,10 +195,10 @@ public final class ClampEvents {
         }
         ParticleOptions type;
         int puffs;
-        if (clamp.age >= BURN_TIME) {
+        if (clamp.age >= clamp.burnTime()) {
             type = BLUE_HAZE;
             puffs = 2;
-        } else if (clamp.age >= BURN_TIME / 3) {
+        } else if (clamp.age >= clamp.burnTime() / 3) {
             type = ParticleTypes.LARGE_SMOKE;
             puffs = 4;
         } else {

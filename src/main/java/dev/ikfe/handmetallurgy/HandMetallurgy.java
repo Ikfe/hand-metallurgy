@@ -16,6 +16,7 @@ public class HandMetallurgy {
         modBus.addListener(this::fillTabs);
         NeoForge.EVENT_BUS.addListener(ClampEvents::onRightClick);
         NeoForge.EVENT_BUS.addListener(ClampEvents::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(Fuel::onBurnTime);
     }
 
     private void fillTabs(BuildCreativeModeTabContentsEvent event) {

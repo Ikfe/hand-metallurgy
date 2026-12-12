@@ -1,7 +1,6 @@
 {
   "block.hand_metallurgy.sooty_dirt": "Закопчённая земля",
-  "block.hand_metallurgy.charcoal_heap": "Угольная куча",
+  "block.hand_metallurgy.charcoal_heap": "Блок древесного угля",
   "message.hand_metallurgy.lit": "Куча разгорается. Закройте отверстие за 30 секунд",
-  "message.hand_metallurgy.already_lit": "Эта куча уже тлеет",
-  "message.hand_metallurgy.too_small": "Слишком мало брёвен: нужно хотя бы %s"
+  "message.hand_metallurgy.already_lit": "Эта куча уже тлеет"
 }

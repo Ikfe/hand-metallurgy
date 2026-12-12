@@ -1,7 +1,6 @@
 {
   "block.hand_metallurgy.sooty_dirt": "Sooty Dirt",
-  "block.hand_metallurgy.charcoal_heap": "Charcoal Heap",
+  "block.hand_metallurgy.charcoal_heap": "Charcoal Block",
   "message.hand_metallurgy.lit": "The clamp is catching. Close the hole within 30 seconds",
-  "message.hand_metallurgy.already_lit": "This clamp is already smouldering",
-  "message.hand_metallurgy.too_small": "Not enough logs: at least %s needed"
+  "message.hand_metallurgy.already_lit": "This clamp is already smouldering"
 }

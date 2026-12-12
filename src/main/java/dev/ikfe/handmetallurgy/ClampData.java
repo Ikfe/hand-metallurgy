@@ -30,7 +30,12 @@ public class ClampData extends SavedData {
             for (long packed : saved.getLongArray("logs")) {
                 logs.add(BlockPos.of(packed));
             }
-            data.clamps.add(new Clamp(logs, saved.getInt("age"), saved.getDouble("loss")));
+            Set<BlockPos> heat = new LinkedHashSet<>();
+            for (long packed : saved.getLongArray("heat")) {
+                heat.add(BlockPos.of(packed));
+            }
+            int size = saved.contains("size") ? saved.getInt("size") : Math.max(1, logs.size());
+            data.clamps.add(new Clamp(logs, heat, size, saved.getInt("age"), saved.getDouble("loss")));
         }
         return data;
     }
@@ -41,6 +46,8 @@ public class ClampData extends SavedData {
         for (Clamp clamp : clamps) {
             CompoundTag saved = new CompoundTag();
             saved.putLongArray("logs", clamp.logs.stream().mapToLong(BlockPos::asLong).toArray());
+            saved.putLongArray("heat", clamp.heat.stream().mapToLong(BlockPos::asLong).toArray());
+            saved.putInt("size", clamp.size);
             saved.putInt("age", clamp.age);
             saved.putDouble("loss", clamp.loss);
             list.add(saved);
