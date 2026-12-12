@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "fired=false": {
+      "model": "hand_metallurgy:block/clay_chimney"
+    },
+    "fired=true": {
+      "model": "hand_metallurgy:block/clay_chimney_fired"
+    }
+  }
+}

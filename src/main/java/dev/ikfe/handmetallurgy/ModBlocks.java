@@ -19,9 +19,35 @@ public final class ModBlocks {
             "charcoal_heap", BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.WOOD));
 
+    public static final DeferredBlock<Block> FIRED_CLAY = BLOCKS.registerSimpleBlock(
+            "fired_clay", BlockBehaviour.Properties.ofFullCopy(Blocks.TERRACOTTA));
+
+    public static final DeferredBlock<PlugBlock> CLAY_PLUG = BLOCKS.registerBlock(
+            "clay_plug", PlugBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).noOcclusion());
+
+    public static final DeferredBlock<ChimneyBlock> CLAY_CHIMNEY = BLOCKS.registerBlock(
+            "clay_chimney", ChimneyBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).noOcclusion());
+
+    public static final DeferredBlock<TuyereBlock> CLAY_TUYERE = BLOCKS.registerBlock(
+            "clay_tuyere", TuyereBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY));
+
+    public static final DeferredBlock<FurnaceCoreBlock> FURNACE_CORE = BLOCKS.registerBlock(
+            "furnace_core", FurnaceCoreBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY)
+                    .lightLevel(state -> FurnaceCoreBlock.LIGHT[state.getValue(FurnaceCoreBlock.HEAT)]));
+
+    public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.registerBlock(
+            "bellows", BellowsBlock::new, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+
     static {
         ITEMS.registerSimpleBlockItem(SOOTY_DIRT);
         ITEMS.registerSimpleBlockItem(CHARCOAL_HEAP);
+        ITEMS.registerSimpleBlockItem(FIRED_CLAY);
+        ITEMS.registerSimpleBlockItem(CLAY_PLUG);
+        ITEMS.registerSimpleBlockItem(CLAY_CHIMNEY);
+        ITEMS.registerSimpleBlockItem(CLAY_TUYERE);
+        ITEMS.registerSimpleBlockItem(FURNACE_CORE);
+        ITEMS.registerSimpleBlockItem(BELLOWS);
     }
 
     private ModBlocks() {

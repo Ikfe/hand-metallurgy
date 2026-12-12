@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hand_metallurgy:block/bellows"
+    },
+    "facing=east": {
+      "model": "hand_metallurgy:block/bellows",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hand_metallurgy:block/bellows",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hand_metallurgy:block/bellows",
+      "y": 270
+    }
+  }
+}

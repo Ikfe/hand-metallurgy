@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "heat=0": {
+      "model": "hand_metallurgy:block/furnace_core_0"
+    },
+    "heat=1": {
+      "model": "hand_metallurgy:block/furnace_core_1"
+    },
+    "heat=2": {
+      "model": "hand_metallurgy:block/furnace_core_2"
+    },
+    "heat=3": {
+      "model": "hand_metallurgy:block/furnace_core_3"
+    },
+    "heat=4": {
+      "model": "hand_metallurgy:block/furnace_core_4"
+    }
+  }
+}

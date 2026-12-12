@@ -11,6 +11,7 @@ public class HandMetallurgy {
     public HandMetallurgy(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
+        ModBlockEntities.TYPES.register(modBus);
         ModTabs.TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener(ClampEvents::onRightClick);
         NeoForge.EVENT_BUS.addListener(ClampEvents::onLevelTick);

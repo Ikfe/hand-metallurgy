@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=z,fired=false": {
+      "model": "hand_metallurgy:block/clay_plug"
+    },
+    "axis=z,fired=true": {
+      "model": "hand_metallurgy:block/clay_plug_fired"
+    },
+    "axis=x,fired=false": {
+      "model": "hand_metallurgy:block/clay_plug",
+      "y": 90
+    },
+    "axis=x,fired=true": {
+      "model": "hand_metallurgy:block/clay_plug_fired",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,fired=false": {
+      "model": "hand_metallurgy:block/clay_tuyere"
+    },
+    "facing=north,fired=true": {
+      "model": "hand_metallurgy:block/clay_tuyere_fired"
+    },
+    "facing=east,fired=false": {
+      "model": "hand_metallurgy:block/clay_tuyere",
+      "y": 90
+    },
+    "facing=east,fired=true": {
+      "model": "hand_metallurgy:block/clay_tuyere_fired",
+      "y": 90
+    },
+    "facing=south,fired=false": {
+      "model": "hand_metallurgy:block/clay_tuyere",
+      "y": 180
+    },
+    "facing=south,fired=true": {
+      "model": "hand_metallurgy:block/clay_tuyere_fired",
+      "y": 180
+    },
+    "facing=west,fired=false": {
+      "model": "hand_metallurgy:block/clay_tuyere",
+      "y": 270
+    },
+    "facing=west,fired=true": {
+      "model": "hand_metallurgy:block/clay_tuyere_fired",
+      "y": 270
+    }
+  }
+}

@@ -1,1 +1,10 @@
-{"values":["hand_metallurgy:sooty_dirt","hand_metallurgy:charcoal_heap"]}
+{
+  "values": [
+    "hand_metallurgy:sooty_dirt",
+    "hand_metallurgy:charcoal_heap",
+    "hand_metallurgy:clay_plug",
+    "hand_metallurgy:clay_chimney",
+    "hand_metallurgy:clay_tuyere",
+    "hand_metallurgy:furnace_core"
+  ]
+}
