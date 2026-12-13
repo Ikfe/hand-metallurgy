@@ -2,7 +2,8 @@
   "multipart": [
     {
       "when": {
-        "fired": "false"
+        "fired": "false",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_post"
@@ -11,7 +12,8 @@
     {
       "when": {
         "fired": "false",
-        "north": "true"
+        "north": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm"
@@ -20,7 +22,8 @@
     {
       "when": {
         "fired": "false",
-        "east": "true"
+        "east": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm",
@@ -30,7 +33,8 @@
     {
       "when": {
         "fired": "false",
-        "south": "true"
+        "south": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm",
@@ -40,7 +44,8 @@
     {
       "when": {
         "fired": "false",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm",
@@ -51,7 +56,8 @@
       "when": {
         "fired": "false",
         "north": "true",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner"
@@ -61,7 +67,8 @@
       "when": {
         "fired": "false",
         "north": "true",
-        "east": "true"
+        "east": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner",
@@ -72,7 +79,8 @@
       "when": {
         "fired": "false",
         "east": "true",
-        "south": "true"
+        "south": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner",
@@ -83,7 +91,8 @@
       "when": {
         "fired": "false",
         "south": "true",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner",
@@ -92,7 +101,8 @@
     },
     {
       "when": {
-        "fired": "true"
+        "fired": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_post_fired"
@@ -101,7 +111,8 @@
     {
       "when": {
         "fired": "true",
-        "north": "true"
+        "north": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm_fired"
@@ -110,7 +121,8 @@
     {
       "when": {
         "fired": "true",
-        "east": "true"
+        "east": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm_fired",
@@ -120,7 +132,8 @@
     {
       "when": {
         "fired": "true",
-        "south": "true"
+        "south": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm_fired",
@@ -130,7 +143,8 @@
     {
       "when": {
         "fired": "true",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_arm_fired",
@@ -141,7 +155,8 @@
       "when": {
         "fired": "true",
         "north": "true",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner_fired"
@@ -151,7 +166,8 @@
       "when": {
         "fired": "true",
         "north": "true",
-        "east": "true"
+        "east": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner_fired",
@@ -162,7 +178,8 @@
       "when": {
         "fired": "true",
         "east": "true",
-        "south": "true"
+        "south": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner_fired",
@@ -173,11 +190,30 @@
       "when": {
         "fired": "true",
         "south": "true",
-        "west": "true"
+        "west": "true",
+        "wide": "false"
       },
       "apply": {
         "model": "hand_metallurgy:block/chimney_corner_fired",
         "y": 270
+      }
+    },
+    {
+      "when": {
+        "fired": "false",
+        "wide": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_wide"
+      }
+    },
+    {
+      "when": {
+        "fired": "true",
+        "wide": "true"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/chimney_wide_fired"
       }
     }
   ]

@@ -21,5 +21,9 @@
   "message.hand_metallurgy.furnace.unbaked": "furnace unbaked, needs firing",
   "message.hand_metallurgy.furnace.status": "Structure is fine, %s. Charcoal: %s of %s, ash: %s",
   "item.hand_metallurgy.ash": "Ash",
-  "message.hand_metallurgy.furnace.ash_hot": "The ash is still hot: wait until the charcoal burns out"
+  "message.hand_metallurgy.furnace.ash_hot": "The ash is still hot: wait until the charcoal burns out",
+  "message.hand_metallurgy.furnace.no_ash": "There is no ash in the firebox",
+  "message.hand_metallurgy.bellows.unbaked": "The furnace is not baked yet, no bellows needed",
+  "message.hand_metallurgy.bellows.blind": "The tuyere nozzle is blind: poke it with a stick",
+  "message.hand_metallurgy.tuyere.fired": "A fired nozzle can no longer be pierced"
 }

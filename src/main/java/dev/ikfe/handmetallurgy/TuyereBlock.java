@@ -16,16 +16,18 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 public class TuyereBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
+    /** False: blind nozzle. True: the nozzle has been pierced with a stick and air can pass. */
+    public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
     public TuyereBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any()
-                .setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(FIRED, false));
+                .setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(FIRED, false).setValue(OPEN, true));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, FIRED);
+        builder.add(FACING, FIRED, OPEN);
     }
 
     @Override

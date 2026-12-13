@@ -24,8 +24,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
     public static final int MAX_CHARCOAL = 8;
     private static final double CHARCOAL_BURN = 1200;       // ticks per piece without bellows
     private static final double BAKE_TEMP = 500;            // clay only bakes while it is at least this hot
-    private static final int BAKE_CORE_TICKS = 10 * 20;     // the firebox itself: 10 seconds
-    private static final int BAKE_FAR_TICKS = 120 * 20;     // the farthest corner blocks: 2 minutes
+    private static final int BAKE_CORE_TICKS = 30 * 20;     // the firebox itself: 30 seconds
+    private static final int BAKE_FAR_TICKS = 300 * 20;     // the farthest corner blocks: 5 minutes
     private static final double FARTHEST = Math.sqrt(3);
     private static final double AMBIENT = 20;
 
@@ -73,6 +73,20 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
             return s.setValue(FurnaceCoreBlock.FIRED, true);
         }
         return null;
+    }
+
+    /** True when no raw clay part is left in the 3x3x3 around the firebox (block states only, works on both sides). */
+    static boolean allBaked(net.minecraft.world.level.Level level, BlockPos core) {
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (bakedVersion(level.getBlockState(core.offset(dx, dy, dz))) != null) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
 
     /** The closer to the fire, the sooner it bakes: 10 s at the firebox, 2 minutes in the far corners. */

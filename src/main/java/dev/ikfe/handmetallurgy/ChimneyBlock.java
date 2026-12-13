@@ -1,5 +1,15 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
@@ -23,6 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class ChimneyBlock extends Block {
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
+    /** True: a full block with a hole in the top (first carving). False: the slim pipe. */
+    public static final BooleanProperty WIDE = BooleanProperty.create("wide");
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -52,13 +64,13 @@ public class ChimneyBlock extends Block {
 
     public ChimneyBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FIRED, false)
+        registerDefaultState(stateDefinition.any().setValue(FIRED, false).setValue(WIDE, false)
                 .setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FIRED, NORTH, EAST, SOUTH, WEST);
+        builder.add(FIRED, WIDE, NORTH, EAST, SOUTH, WEST);
     }
 
     private static BooleanProperty property(Direction direction) {
@@ -76,12 +88,32 @@ public class ChimneyBlock extends Block {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState();
+        return withArms(defaultBlockState(), context.getLevel(), context.getClickedPos());
+    }
+
+    /** Sets the arms of the slim pipe towards the clay around it. */
+    public static BlockState withArms(BlockState state, LevelAccessor level, BlockPos pos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos next = context.getClickedPos().relative(direction);
-            state = state.setValue(property(direction), connects(context.getLevel().getBlockState(next)));
+            state = state.setValue(property(direction), connects(level.getBlockState(pos.relative(direction))));
         }
         return state;
+    }
+
+    /** A shovel on a side of the wide chimney squeezes it into the slim pipe. */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ItemTags.SHOVELS) && state.getValue(WIDE) && !state.getValue(FIRED)
+                && hit.getDirection().getAxis().isHorizontal()) {
+            if (!level.isClientSide) {
+                level.setBlock(pos, withArms(state.setValue(WIDE, false), level, pos), 3);
+                Block.popResourceFromFace(level, pos, hit.getDirection(), new ItemStack(Items.CLAY_BALL));
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
@@ -95,6 +127,9 @@ public class ChimneyBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(WIDE)) {
+            return Shapes.block();
+        }
         int index = (state.getValue(NORTH) ? 1 : 0) | (state.getValue(EAST) ? 2 : 0)
                 | (state.getValue(SOUTH) ? 4 : 0) | (state.getValue(WEST) ? 8 : 0);
         return SHAPES[index];

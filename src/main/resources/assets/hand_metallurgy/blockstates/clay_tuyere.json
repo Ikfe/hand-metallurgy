@@ -1,32 +1,62 @@
 {
   "variants": {
-    "facing=north,fired=false": {
+    "facing=north,fired=false,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind"
+    },
+    "facing=north,fired=false,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere"
     },
-    "facing=north,fired=true": {
+    "facing=north,fired=true,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind_fired"
+    },
+    "facing=north,fired=true,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere_fired"
     },
-    "facing=east,fired=false": {
+    "facing=east,fired=false,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind",
+      "y": 90
+    },
+    "facing=east,fired=false,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere",
       "y": 90
     },
-    "facing=east,fired=true": {
+    "facing=east,fired=true,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind_fired",
+      "y": 90
+    },
+    "facing=east,fired=true,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere_fired",
       "y": 90
     },
-    "facing=south,fired=false": {
+    "facing=south,fired=false,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind",
+      "y": 180
+    },
+    "facing=south,fired=false,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere",
       "y": 180
     },
-    "facing=south,fired=true": {
+    "facing=south,fired=true,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind_fired",
+      "y": 180
+    },
+    "facing=south,fired=true,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere_fired",
       "y": 180
     },
-    "facing=west,fired=false": {
+    "facing=west,fired=false,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind",
+      "y": 270
+    },
+    "facing=west,fired=false,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere",
       "y": 270
     },
-    "facing=west,fired=true": {
+    "facing=west,fired=true,open=false": {
+      "model": "hand_metallurgy:block/clay_tuyere_blind_fired",
+      "y": 270
+    },
+    "facing=west,fired=true,open=true": {
       "model": "hand_metallurgy:block/clay_tuyere_fired",
       "y": 270
     }

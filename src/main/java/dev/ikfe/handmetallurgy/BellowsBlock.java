@@ -1,5 +1,6 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -33,6 +34,18 @@ public class BellowsBlock extends Block {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
         Direction facing = face.getAxis().isHorizontal() ? face.getOpposite() : context.getHorizontalDirection();
+        // Against a furnace that is not baked yet the bellows cannot be placed.
+        BlockPos tuyere = context.getClickedPos().relative(facing);
+        Level level = context.getLevel();
+        if (level.getBlockState(tuyere).is(ModBlocks.CLAY_TUYERE.get())
+                && level.getBlockState(tuyere.relative(facing)).is(ModBlocks.FURNACE_CORE.get())
+                && !FurnaceCoreBlockEntity.allBaked(level, tuyere.relative(facing))) {
+            if (level.isClientSide && context.getPlayer() != null) {
+                context.getPlayer().displayClientMessage(
+                        Component.translatable("message.hand_metallurgy.bellows.unbaked"), true);
+            }
+            return null;
+        }
         return defaultBlockState().setValue(FACING, facing);
     }
 
@@ -42,9 +55,16 @@ public class BellowsBlock extends Block {
         if (!level.isClientSide) {
             Direction facing = state.getValue(FACING);
             BlockPos tuyere = pos.relative(facing);
-            if (level.getBlockState(tuyere).is(ModBlocks.CLAY_TUYERE.get())
+            BlockState nozzle = level.getBlockState(tuyere);
+            if (nozzle.is(ModBlocks.CLAY_TUYERE.get())
                     && level.getBlockEntity(tuyere.relative(facing)) instanceof FurnaceCoreBlockEntity core) {
-                core.pump(level.getGameTime());
+                if (!FurnaceCoreBlockEntity.allBaked(level, core.getBlockPos())) {
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.unbaked"), true);
+                } else if (!nozzle.getValue(TuyereBlock.OPEN)) {
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.blind"), true);
+                } else {
+                    core.pump(level.getGameTime());
+                }
             }
             level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
         }

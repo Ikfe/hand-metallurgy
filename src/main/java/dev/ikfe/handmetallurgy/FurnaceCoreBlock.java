@@ -1,5 +1,6 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -95,6 +96,20 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (stack.is(ItemTags.SHOVELS)) {
+            if (!level.isClientSide) {
+                if (core.ash == 0) {
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.no_ash"), true);
+                } else if (core.lit) {
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.ash_hot"), true);
+                } else {
+                    int taken = core.takeAsh();
+                    Block.popResource(level, pos.above(), new ItemStack(ModBlocks.ASH.get(), taken));
+                    level.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (stack.is(Items.CHARCOAL)) {
             if (!level.isClientSide) {
                 if (core.addCharcoal()) {
@@ -124,17 +139,7 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core) {
-            if (core.ash > 0 && player.getMainHandItem().isEmpty()) {
-                if (core.lit) {
-                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.ash_hot"), true);
-                } else {
-                    int taken = core.takeAsh();
-                    Block.popResource(level, pos.above(), new ItemStack(ModBlocks.ASH.get(), taken));
-                    level.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
-                }
-            } else {
-                core.report(player);
-            }
+            core.report(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -21,5 +21,9 @@
   "message.hand_metallurgy.furnace.unbaked": "печь сырая, нужен обжиг",
   "message.hand_metallurgy.furnace.status": "Постройка в порядке, %s. Угля: %s из %s, золы: %s",
   "item.hand_metallurgy.ash": "Зола",
-  "message.hand_metallurgy.furnace.ash_hot": "Зола ещё горячая: подожди, пока уголь догорит"
+  "message.hand_metallurgy.furnace.ash_hot": "Зола ещё горячая: подожди, пока уголь догорит",
+  "message.hand_metallurgy.furnace.no_ash": "В топке нет золы",
+  "message.hand_metallurgy.bellows.unbaked": "Печь ещё не обожжена, меха пока не нужны",
+  "message.hand_metallurgy.bellows.blind": "Носик фурмы глухой: проткни его палкой",
+  "message.hand_metallurgy.tuyere.fired": "Обожжённый носик уже не проткнуть"
 }
