@@ -14,6 +14,10 @@ public final class ModBlockEntities {
             "furnace_core", () -> BlockEntityType.Builder.of(
                     FurnaceCoreBlockEntity::new, ModBlocks.FURNACE_CORE.get()).build(null));
 
+    public static final Supplier<BlockEntityType<BellowsBlockEntity>> BELLOWS = TYPES.register(
+            "bellows", () -> BlockEntityType.Builder.of(
+                    BellowsBlockEntity::new, ModBlocks.BELLOWS.get()).build(null));
+
     private ModBlockEntities() {
     }
 }

@@ -25,6 +25,10 @@ public final class ClientEvents {
     private ClientEvents() {
     }
 
+    public static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.BELLOWS.get(), BellowsRenderer::new);
+    }
+
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> FIRE_TINT[state.getValue(FurnaceCoreBlock.HEAT)],
                 ModBlocks.FURNACE_CORE.get());

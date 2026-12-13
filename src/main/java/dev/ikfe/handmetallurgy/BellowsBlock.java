@@ -1,24 +1,39 @@
 package dev.ikfe.handmetallurgy;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bellows: stand it against the tuyere nozzle and right-click to blow air into the fire. */
-public class BellowsBlock extends Block {
+/**
+ * Bellows: stand it against the tuyere nozzle and right-click to blow air into the fire.
+ * The squeeze is animated (BellowsRenderer) and takes 1.5 seconds, which is also the cooldown.
+ */
+public class BellowsBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+    // Bounding boxes for the four facings (the back plate sits against the tuyere).
+    private static final VoxelShape SHAPE_SOUTH = Block.box(2, 0, 0, 14, 14, 13);
+    private static final VoxelShape SHAPE_NORTH = Block.box(2, 0, 3, 14, 14, 16);
+    private static final VoxelShape SHAPE_EAST = Block.box(0, 0, 2, 13, 14, 14);
+    private static final VoxelShape SHAPE_WEST = Block.box(3, 0, 2, 16, 14, 14);
 
     public BellowsBlock(Properties properties) {
         super(properties);
@@ -28,6 +43,36 @@ public class BellowsBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SHAPE_SOUTH;
+            case EAST -> SHAPE_EAST;
+            case WEST -> SHAPE_WEST;
+            default -> SHAPE_NORTH;
+        };
+    }
+
+    /** The bellows are drawn by the block entity renderer, so that they can move smoothly. */
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new BellowsBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+                                                                  BlockEntityType<T> type) {
+        if (!level.isClientSide || type != ModBlockEntities.BELLOWS.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> ((BellowsBlockEntity) be).clientTick();
     }
 
     @Override
@@ -52,22 +97,41 @@ public class BellowsBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
-        if (!level.isClientSide) {
-            Direction facing = state.getValue(FACING);
-            BlockPos tuyere = pos.relative(facing);
-            BlockState nozzle = level.getBlockState(tuyere);
-            if (nozzle.is(ModBlocks.CLAY_TUYERE.get())
-                    && level.getBlockEntity(tuyere.relative(facing)) instanceof FurnaceCoreBlockEntity core) {
-                if (!FurnaceCoreBlockEntity.allBaked(level, core.getBlockPos())) {
-                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.unbaked"), true);
-                } else if (!nozzle.getValue(TuyereBlock.OPEN)) {
-                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.blind"), true);
-                } else {
-                    core.pump(level.getGameTime());
-                }
-            }
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        long now = level.getGameTime();
+        BellowsBlockEntity self = level.getBlockEntity(pos) instanceof BellowsBlockEntity b ? b : null;
+        if (self != null && now < self.nextUse) {
+            return InteractionResult.CONSUME;   // still squeezing: the cooldown is the animation time
+        }
+        Direction facing = state.getValue(FACING);
+        BlockPos tuyere = pos.relative(facing);
+        BlockState nozzle = level.getBlockState(tuyere);
+        if (nozzle.is(ModBlocks.CLAY_TUYERE.get())
+                && level.getBlockEntity(tuyere.relative(facing)) instanceof FurnaceCoreBlockEntity core) {
+            if (!FurnaceCoreBlockEntity.allBaked(level, core.getBlockPos())) {
+                player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.unbaked"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (!nozzle.getValue(TuyereBlock.OPEN)) {
+                player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.blind"), true);
+                return InteractionResult.CONSUME;
+            }
+            core.pump(now);
+        }
+        if (self != null) {
+            self.nextUse = now + BellowsBlockEntity.ANIMATION_TICKS;
+        }
+        level.blockEvent(pos, this, 1, 0);
+        return InteractionResult.CONSUME;
+    }
+
+    /** Relays the animation event to the block entity (on the server it makes the event reach the clients). */
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        super.triggerEvent(state, level, pos, id, param);
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && be.triggerEvent(id, param);
     }
 }
