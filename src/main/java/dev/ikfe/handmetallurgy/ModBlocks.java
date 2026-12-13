@@ -33,7 +33,7 @@ public final class ModBlocks {
 
     public static final DeferredBlock<FurnaceCoreBlock> FURNACE_CORE = BLOCKS.registerBlock(
             "furnace_core", FurnaceCoreBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY)
-                    .lightLevel(state -> FurnaceCoreBlock.LIGHT[state.getValue(FurnaceCoreBlock.HEAT)])
+                    .lightLevel(FurnaceCoreBlock::light)
                     .noOcclusion());
 
     public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.registerBlock(

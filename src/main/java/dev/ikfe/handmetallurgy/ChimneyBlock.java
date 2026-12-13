@@ -1,5 +1,6 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -96,5 +97,10 @@ public class ChimneyBlock extends Block {
         int index = (state.getValue(NORTH) ? 1 : 0) | (state.getValue(EAST) ? 2 : 0)
                 | (state.getValue(SOUTH) ? 4 : 0) | (state.getValue(WEST) ? 8 : 0);
         return SHAPES[index];
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return ClayMining.progress(state.getValue(FIRED), player);
     }
 }

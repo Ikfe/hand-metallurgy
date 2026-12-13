@@ -39,7 +39,14 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, 3);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
-    public static final int[] LIGHT = {0, 6, 10, 13, 15};
+    private static final int[] LIT_LIGHT = {8, 15, 15, 15, 15};
+    private static final int[] EMBER_LIGHT = {0, 4, 7, 10, 12};
+
+    /** A burning fire is as bright as it gets (15, like lava or vanilla fire); embers are dimmer. */
+    public static int light(BlockState state) {
+        int heat = state.getValue(HEAT);
+        return state.getValue(LIT) ? LIT_LIGHT[heat] : EMBER_LIGHT[heat];
+    }
 
     private static final VoxelShape TRAY = Block.box(0, 0, 0, 16, 4, 16);
 
@@ -127,5 +134,10 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             Block.popResource(level, pos, new ItemStack(Items.CHARCOAL, core.charcoal));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return ClayMining.progress(state.getValue(FIRED), player);
     }
 }

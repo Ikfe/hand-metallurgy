@@ -14,29 +14,35 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** State of one clay furnace: fuel, temperature, structure check and baking of the clay. */
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** State of one clay furnace: fuel, temperature, structure check and baking of every clay part. */
 public class FurnaceCoreBlockEntity extends BlockEntity {
     public static final int MAX_CHARCOAL = 8;
     private static final double CHARCOAL_BURN = 1200;       // ticks per piece without bellows
-    private static final int BAKE_WALLS = 3 * 60 * 20;      // time above BAKE_TEMP to bake the walls
-    private static final int BAKE_PLUG = 60 * 20;           // time above BAKE_TEMP to bake the plug
-    private static final double BAKE_TEMP = 600;
+    private static final double BAKE_TEMP = 500;            // clay only bakes while it is at least this hot
+    private static final int BAKE_CORE_TICKS = 10 * 20;     // the firebox itself: 10 seconds
+    private static final int BAKE_FAR_TICKS = 120 * 20;     // the farthest corner blocks: 2 minutes
+    private static final double FARTHEST = Math.sqrt(3);
     private static final double AMBIENT = 20;
 
     double temp = AMBIENT;
     double burnLeft;
     double bellows;
     int charcoal;
-    int wallBake;
-    int plugBake;
     boolean lit;
     long lastPump;
+
+    /** Baking progress in ticks for each raw clay part, by block position. */
+    private final Map<Long, Integer> baking = new HashMap<>();
 
     private int age;
     private boolean valid;
     private boolean closed;
     private boolean unfired;
-    private boolean plugFired;
     private Component problem = Component.translatable("message.hand_metallurgy.furnace.unchecked");
 
     public FurnaceCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -45,6 +51,35 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
 
     private static boolean isWall(BlockState state) {
         return state.is(Blocks.CLAY) || state.is(ModBlocks.FIRED_CLAY.get());
+    }
+
+    /** The fired version of a raw clay part, or null when the block is not raw clay. */
+    private static BlockState bakedVersion(BlockState s) {
+        if (s.is(Blocks.CLAY)) {
+            return ModBlocks.FIRED_CLAY.get().defaultBlockState();
+        }
+        if (s.is(ModBlocks.CLAY_TUYERE.get()) && !s.getValue(TuyereBlock.FIRED)) {
+            return s.setValue(TuyereBlock.FIRED, true);
+        }
+        if (s.is(ModBlocks.CLAY_CHIMNEY.get()) && !s.getValue(ChimneyBlock.FIRED)) {
+            return s.setValue(ChimneyBlock.FIRED, true);
+        }
+        if (s.is(ModBlocks.CLAY_PLUG.get()) && !s.getValue(PlugBlock.FIRED)) {
+            return s.setValue(PlugBlock.FIRED, true);
+        }
+        if (s.is(ModBlocks.FURNACE_CORE.get()) && !s.getValue(FurnaceCoreBlock.FIRED)) {
+            return s.setValue(FurnaceCoreBlock.FIRED, true);
+        }
+        return null;
+    }
+
+    /** The closer to the fire, the sooner it bakes: 10 s at the firebox, 2 minutes in the far corners. */
+    private int bakeTicks(BlockPos p) {
+        double dx = p.getX() - worldPosition.getX();
+        double dy = p.getY() - worldPosition.getY();
+        double dz = p.getZ() - worldPosition.getZ();
+        double d = Math.min(FARTHEST, Math.sqrt(dx * dx + dy * dy + dz * dz));
+        return (int) Math.round(BAKE_CORE_TICKS + (BAKE_FAR_TICKS - BAKE_CORE_TICKS) * d / FARTHEST);
     }
 
     /** Checks the 3x3x3 structure. Returns null when it is fine, otherwise the reason. */
@@ -108,12 +143,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         BlockPos wp = c.relative(window);
         BlockState ws = level.getBlockState(wp);
         closed = ws.is(ModBlocks.CLAY_PLUG.get());
-        plugFired = closed && ws.getValue(PlugBlock.FIRED);
         if (closed && ws.getValue(PlugBlock.AXIS) != window.getAxis()) {
             level.setBlock(wp, ws.setValue(PlugBlock.AXIS, window.getAxis()), 3);
-        }
-        if (!closed) {
-            plugBake = 0;
         }
         unfired = unfiredFound;
         return null;
@@ -125,10 +156,10 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
             problem = scan(level);
             valid = problem == null;
             if (!valid) {
-                lit = false;
                 closed = false;
             }
         }
+        // The fire does not care about the walls: it burns while there is charcoal.
         if (lit) {
             burnLeft -= 1 + bellows * 0.8;
             if (burnLeft <= 0) {
@@ -142,32 +173,57 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
         bellows = Math.max(0, bellows - 0.003);
 
-        // Open window loses most of the heat. Equilibrium: 900 degrees, up to 1400 with full bellows.
+        // Open window or damaged walls lose most of the heat. Equilibrium: 900 degrees, up to 1400 with full bellows.
         double target = AMBIENT;
         if (lit) {
-            target = AMBIENT + (880 + 500 * bellows) * (closed ? 1.0 : 0.4);
+            target = AMBIENT + (880 + 500 * bellows) * (valid && closed ? 1.0 : 0.4);
         }
         double k = target > temp ? 0.0012 : (valid && closed ? 0.0006 : 0.0015);
         temp += (target - temp) * k;
 
-        if (valid && temp >= BAKE_TEMP) {
-            if (unfired && ++wallBake >= BAKE_WALLS) {
-                bake(level);
-                wallBake = 0;
-                unfired = false;
-            }
-            if (closed && !plugFired && ++plugBake >= BAKE_PLUG) {
-                bakePlug(level);
-                plugBake = 0;
-            }
-        }
-
+        tickBaking(level);
         syncState(level);
-        if (lit && valid) {
+        if (lit) {
             effects(level);
         }
         if (age % 20 == 0) {
             setChanged();
+        }
+    }
+
+    /** Every raw clay part around the fire has its own baking timer, so replaced blocks start over. */
+    private void tickBaking(ServerLevel level) {
+        if (age % 4 != 0) {
+            return;
+        }
+        List<BlockPos> cells = new ArrayList<>(40);
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    cells.add(worldPosition.offset(dx, dy, dz));
+                }
+            }
+        }
+        BlockPos up = worldPosition.above(2);
+        for (int i = 0; i < 64 && level.getBlockState(up).is(ModBlocks.CLAY_CHIMNEY.get()); i++) {
+            cells.add(up);
+            up = up.above();
+        }
+        boolean hot = temp >= BAKE_TEMP;
+        for (BlockPos p : cells) {
+            long key = p.asLong();
+            BlockState baked = bakedVersion(level.getBlockState(p));
+            if (baked == null) {
+                baking.remove(key);
+            } else if (hot) {
+                int progress = baking.merge(key, 4, Integer::sum);
+                if (progress >= bakeTicks(p)) {
+                    level.setBlock(p, baked, 3);
+                    baking.remove(key);
+                    level.sendParticles(ParticleTypes.POOF, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                            3, 0.3, 0.3, 0.3, 0.01);
+                }
+            }
         }
     }
 
@@ -202,48 +258,6 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
         if (age % 80 == 0) {
             level.playSound(null, worldPosition, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.6F, 1.0F);
-        }
-    }
-
-    /** Clay turns into fired clay after enough time in the heat. */
-    private void bake(ServerLevel level) {
-        BlockPos c = worldPosition;
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dy == 0 && dz == 0) {
-                        continue;
-                    }
-                    BlockPos p = c.offset(dx, dy, dz);
-                    BlockState s = level.getBlockState(p);
-                    if (s.is(Blocks.CLAY)) {
-                        level.setBlock(p, ModBlocks.FIRED_CLAY.get().defaultBlockState(), 3);
-                    } else if (s.is(ModBlocks.CLAY_TUYERE.get())) {
-                        level.setBlock(p, s.setValue(TuyereBlock.FIRED, true), 3);
-                    } else if (s.is(ModBlocks.CLAY_CHIMNEY.get())) {
-                        level.setBlock(p, s.setValue(ChimneyBlock.FIRED, true), 3);
-                    }
-                }
-            }
-        }
-        BlockState own = level.getBlockState(c);
-        if (own.is(ModBlocks.FURNACE_CORE.get())) {
-            level.setBlock(c, own.setValue(FurnaceCoreBlock.FIRED, true), 3);
-        }
-        for (BlockPos p = c.above(2); level.getBlockState(p).is(ModBlocks.CLAY_CHIMNEY.get()); p = p.above()) {
-            level.setBlock(p, level.getBlockState(p).setValue(ChimneyBlock.FIRED, true), 3);
-        }
-        level.sendParticles(ParticleTypes.POOF, c.getX() + 0.5, c.getY() + 2.0, c.getZ() + 0.5, 12, 0.6, 0.6, 0.6, 0.02);
-    }
-
-    private void bakePlug(ServerLevel level) {
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            BlockPos p = worldPosition.relative(d);
-            BlockState s = level.getBlockState(p);
-            if (s.is(ModBlocks.CLAY_PLUG.get())) {
-                level.setBlock(p, s.setValue(PlugBlock.FIRED, true), 3);
-                plugFired = true;
-            }
         }
     }
 
@@ -315,9 +329,16 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         tag.putDouble("burnLeft", burnLeft);
         tag.putDouble("bellows", bellows);
         tag.putInt("charcoal", charcoal);
-        tag.putInt("wallBake", wallBake);
-        tag.putInt("plugBake", plugBake);
         tag.putBoolean("lit", lit);
+        long[] keys = new long[baking.size()];
+        int[] values = new int[baking.size()];
+        int i = 0;
+        for (Map.Entry<Long, Integer> entry : baking.entrySet()) {
+            keys[i] = entry.getKey();
+            values[i++] = entry.getValue();
+        }
+        tag.putLongArray("bakeKeys", keys);
+        tag.putIntArray("bakeValues", values);
     }
 
     @Override
@@ -327,8 +348,12 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         burnLeft = tag.getDouble("burnLeft");
         bellows = tag.getDouble("bellows");
         charcoal = tag.getInt("charcoal");
-        wallBake = tag.getInt("wallBake");
-        plugBake = tag.getInt("plugBake");
         lit = tag.getBoolean("lit");
+        baking.clear();
+        long[] keys = tag.getLongArray("bakeKeys");
+        int[] values = tag.getIntArray("bakeValues");
+        for (int i = 0; i < keys.length && i < values.length; i++) {
+            baking.put(keys[i], values[i]);
+        }
     }
 }

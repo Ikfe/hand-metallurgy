@@ -21,6 +21,7 @@ public class HandMetallurgy {
         NeoForge.EVENT_BUS.addListener(TrayEvents::onRightClick);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             NeoForge.EVENT_BUS.addListener(ClientEvents::onHighlight);
+            modBus.addListener(ClientEvents::registerBlockColors);
         }
     }
 }

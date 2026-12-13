@@ -1,4 +1,29 @@
 {
   "type": "minecraft:block",
-  "pools": []
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:clay_ball",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 3
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "hand_metallurgy:clay_plug",
+              "properties": {
+                "fired": "false"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

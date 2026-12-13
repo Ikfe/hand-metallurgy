@@ -12,13 +12,22 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 
 /** The firebox can be aimed at as a whole cell, but its selection frame is drawn only around the clay tray. */
 public final class ClientEvents {
     private static final VoxelShape TRAY = Block.box(0, 0, 0, 16, 4, 16);
 
+    /** Vanilla fire texture, tinted by temperature: dark red, orange, yellow, hottest. */
+    private static final int[] FIRE_TINT = {0xFFFFFF, 0x8C1F14, 0xFFC780, 0xFFFFD9, 0xFFFFFF};
+
     private ClientEvents() {
+    }
+
+    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> FIRE_TINT[state.getValue(FurnaceCoreBlock.HEAT)],
+                ModBlocks.FURNACE_CORE.get());
     }
 
     public static void onHighlight(RenderHighlightEvent.Block event) {
