@@ -34,7 +34,8 @@ public class ChimneyBlock extends Block {
             boolean e = (i & 2) != 0;
             boolean s = (i & 4) != 0;
             boolean w = (i & 8) != 0;
-            VoxelShape shape = Block.box(2, 0, 2, 14, 16, 14);
+            VoxelShape shape = Shapes.or(Block.box(2, 0, 2, 14, 16, 4), Block.box(2, 0, 12, 14, 16, 14),
+                    Block.box(2, 0, 4, 4, 16, 12), Block.box(12, 0, 4, 14, 16, 12));
             if (n) shape = Shapes.or(shape, Block.box(2, 0, 0, 14, 16, 2));
             if (e) shape = Shapes.or(shape, Block.box(14, 0, 2, 16, 16, 14));
             if (s) shape = Shapes.or(shape, Block.box(2, 0, 14, 14, 16, 16));

@@ -24,7 +24,11 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         },
         "west": {
           "texture": "#flame",
@@ -33,8 +37,16 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
       }
     },
     {
@@ -56,7 +68,11 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         },
         "west": {
           "texture": "#flame",
@@ -65,8 +81,16 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
       }
     },
     {
@@ -88,7 +112,11 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         },
         "south": {
           "texture": "#flame",
@@ -97,8 +125,16 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
       }
     },
     {
@@ -120,7 +156,11 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         },
         "south": {
           "texture": "#flame",
@@ -129,8 +169,16 @@
             0,
             16,
             16
-          ]
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
         }
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
       }
     }
   ],

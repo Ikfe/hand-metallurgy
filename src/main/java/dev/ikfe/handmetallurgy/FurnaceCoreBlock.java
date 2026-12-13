@@ -39,7 +39,7 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, 3);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
-    public static final int[] LIGHT = {0, 5, 9, 12, 15};
+    public static final int[] LIGHT = {0, 6, 10, 13, 15};
 
     private static final VoxelShape TRAY = Block.box(0, 0, 0, 16, 4, 16);
 
