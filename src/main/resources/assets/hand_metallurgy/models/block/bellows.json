@@ -208,35 +208,44 @@
             11
           ]
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          6,
+          11
+        ],
+        "axis": "x",
+        "angle": 22.5
       }
     },
     {
       "from": [
-        2,
+        3,
         2,
         0
       ],
       "to": [
-        14,
-        6,
+        13,
+        3,
         11
       ],
       "faces": {
         "north": {
           "texture": "#leather",
           "uv": [
-            2,
-            10,
-            14,
+            3,
+            13,
+            13,
             14
           ]
         },
         "south": {
           "texture": "#leather",
           "uv": [
-            2,
-            10,
-            14,
+            3,
+            13,
+            13,
             14
           ]
         },
@@ -244,7 +253,7 @@
           "texture": "#leather",
           "uv": [
             0,
-            10,
+            13,
             11,
             14
           ]
@@ -253,6 +262,160 @@
           "texture": "#leather",
           "uv": [
             0,
+            13,
+            11,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            0,
+            13,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            0,
+            13,
+            11
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          11
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        0
+      ],
+      "to": [
+        13,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            11,
+            13,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            11,
+            13,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#leather",
+          "uv": [
+            0,
+            11,
+            11,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#leather",
+          "uv": [
+            0,
+            11,
+            11,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            0,
+            13,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            0,
+            13,
+            11
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          4,
+          11
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        5
+      ],
+      "to": [
+        13,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            10,
+            13,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#leather",
+          "uv": [
+            3,
+            10,
+            13,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#leather",
+          "uv": [
+            5,
+            10,
+            11,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#leather",
+          "uv": [
+            5,
             10,
             11,
             14
@@ -261,18 +424,18 @@
         "up": {
           "texture": "#leather",
           "uv": [
-            2,
-            0,
-            14,
+            3,
+            5,
+            13,
             11
           ]
         },
         "down": {
           "texture": "#leather",
           "uv": [
-            2,
-            0,
-            14,
+            3,
+            5,
+            13,
             11
           ]
         }

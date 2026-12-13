@@ -105,6 +105,7 @@ public class BellowsBlock extends Block implements EntityBlock {
         if (self != null && now < self.nextUse) {
             return InteractionResult.CONSUME;   // still squeezing: the cooldown is the animation time
         }
+        int mode = 0;
         Direction facing = state.getValue(FACING);
         BlockPos tuyere = pos.relative(facing);
         BlockState nozzle = level.getBlockState(tuyere);
@@ -114,16 +115,19 @@ public class BellowsBlock extends Block implements EntityBlock {
                 player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.unbaked"), true);
                 return InteractionResult.CONSUME;
             }
-            if (!nozzle.getValue(TuyereBlock.OPEN)) {
+            if (nozzle.getValue(TuyereBlock.OPEN)) {
+                core.pump(now);
+                mode = 1;
+            } else {
+                // Blind nozzle: the bellows still work, but no air reaches the fire.
                 player.displayClientMessage(Component.translatable("message.hand_metallurgy.bellows.blind"), true);
-                return InteractionResult.CONSUME;
+                mode = 2;
             }
-            core.pump(now);
         }
         if (self != null) {
             self.nextUse = now + BellowsBlockEntity.ANIMATION_TICKS;
         }
-        level.blockEvent(pos, this, 1, 0);
+        level.blockEvent(pos, this, 1, mode);
         return InteractionResult.CONSUME;
     }
 
