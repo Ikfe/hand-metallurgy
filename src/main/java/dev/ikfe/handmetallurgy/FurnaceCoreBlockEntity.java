@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +24,11 @@ import java.util.Map;
 /** State of one clay furnace: fuel, temperature, structure check and baking of every clay part. */
 public class FurnaceCoreBlockEntity extends BlockEntity {
     public static final int MAX_CHARCOAL = 8;
+    public static final int MAX_ORE = 8;
+    private static final double COPPER_MELT_TEMP = 1085;
+    private static final int COPPER_MELT_TICKS = 30 * 20;   // time above the melting point until the ore has fused
+    private static final int CRUCIBLE_BAKE_TICKS = 60 * 20; // raw crucible bakes after a minute at 500+ degrees
+    private static final double HOT = 100;                  // above this the crucible cannot be taken by hand
     private static final double CHARCOAL_BURN = 1200;       // ticks per piece without bellows
     private static final double BAKE_TEMP = 500;            // clay only bakes while it is at least this hot
     private static final int BAKE_CORE_TICKS = 30 * 20;     // the firebox itself: 30 seconds
@@ -34,6 +41,13 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
     double bellows;
     int charcoal;
     int ash;
+    /** 0: no crucible, 1: raw clay crucible, 2: fired crucible. */
+    int crucible;
+    int ore;
+    int melt;
+    int crucibleBake;
+    /** The ore in the crucible has melted into one mass of copper. */
+    boolean fused;
     boolean burning;
     boolean lit;
     long lastPump;
@@ -203,6 +217,7 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         temp += (target - temp) * k;
 
         tickBaking(level);
+        tickCrucible(level);
         syncState(level);
         if (lit) {
             effects(level);
@@ -248,19 +263,115 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
     }
 
+    /** The crucible bakes like the walls, and crushed ore in a fired crucible fuses once it is hot enough. */
+    private void tickCrucible(ServerLevel level) {
+        if (crucible == 1 && temp >= BAKE_TEMP) {
+            if (++crucibleBake >= CRUCIBLE_BAKE_TICKS) {
+                crucible = 2;
+                crucibleBake = 0;
+                level.sendParticles(ParticleTypes.POOF, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
+                        worldPosition.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.01);
+            }
+        } else if (crucible == 2 && ore > 0 && !fused) {
+            if (temp >= COPPER_MELT_TEMP) {
+                if (++melt >= COPPER_MELT_TICKS) {
+                    fused = true;
+                }
+            } else {
+                melt = Math.max(0, melt - 2);
+            }
+        }
+    }
+
+    private void message(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace." + key), true);
+    }
+
+    /** One crushed ore into the crucible. Returns true if it was accepted. */
+    boolean loadOre(Player player) {
+        if (crucible == 0) {
+            message(player, "no_crucible");
+        } else if (crucible == 1) {
+            message(player, "crucible_raw");
+        } else if (fused) {
+            message(player, "fused");
+        } else if (ore >= MAX_ORE) {
+            message(player, "crucible_full");
+        } else {
+            ore++;
+            setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    boolean placeCrucible(Player player, boolean fired) {
+        if (crucible != 0) {
+            message(player, "has_crucible");
+        } else if (temp >= HOT) {
+            message(player, "place_hot");
+        } else {
+            crucible = fired ? 2 : 1;
+            crucibleBake = 0;
+            ore = 0;
+            melt = 0;
+            fused = false;
+            setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    /** True when the crucible can be taken out by hand (cold). Otherwise tells the player why not. */
+    boolean canTakeOut(Player player) {
+        if (temp >= HOT) {
+            message(player, "crucible_hot");
+            return false;
+        }
+        return true;
+    }
+
+    /** Empties the tray of the crucible: the crucible itself and what is in it (copper ingots or crushed ore). */
+    List<ItemStack> takeOut() {
+        List<ItemStack> out = new ArrayList<>();
+        out.add(new ItemStack(crucible == 2 ? ModBlocks.CRUCIBLE.get() : ModBlocks.RAW_CRUCIBLE.get()));
+        if (ore > 0) {
+            if (fused) {
+                if (ore / 2 > 0) {
+                    out.add(new ItemStack(Items.COPPER_INGOT, ore / 2));
+                }
+                if (ore % 2 == 1) {
+                    out.add(new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get()));
+                }
+            } else {
+                out.add(new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get(), ore));
+            }
+        }
+        crucible = 0;
+        ore = 0;
+        melt = 0;
+        crucibleBake = 0;
+        fused = false;
+        setChanged();
+        return out;
+    }
+
     /** Pushes fire colour, visible charcoal and flames into the block state. */
     private void syncState(ServerLevel level) {
         BlockState current = level.getBlockState(worldPosition);
         if (!current.is(ModBlocks.FURNACE_CORE.get())) {
             return;
         }
+        int oreLevel = (ore + 1) / 2;
+        int content = ore == 0 ? 0 : fused ? (temp >= 1000 ? 4 + oreLevel : 8 + oreLevel) : oreLevel;
         int ashLevel = ash == 0 ? 0 : ash <= 3 ? 1 : 2;
         int heat = temp < 100 ? 0 : temp < 600 ? 1 : temp < 1000 ? 2 : temp < 1200 ? 3 : 4;
         int pieces = charcoal + (burning ? 1 : 0);
         int fuel = pieces == 0 ? 0 : pieces <= 2 ? 1 : pieces <= 5 ? 2 : 3;
         BlockState next = current.setValue(FurnaceCoreBlock.HEAT, heat)
                 .setValue(FurnaceCoreBlock.FUEL, fuel).setValue(FurnaceCoreBlock.LIT, lit)
-                .setValue(FurnaceCoreBlock.ASH, ashLevel);
+                .setValue(FurnaceCoreBlock.ASH, ashLevel)
+                .setValue(FurnaceCoreBlock.CRUCIBLE, crucible).setValue(FurnaceCoreBlock.CONTENT, content);
         if (!next.equals(current)) {
             level.setBlock(worldPosition, next, 3);
         }
@@ -368,6 +479,11 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         tag.putDouble("bellows", bellows);
         tag.putInt("charcoal", charcoal);
         tag.putInt("ash", ash);
+        tag.putInt("crucible", crucible);
+        tag.putInt("ore", ore);
+        tag.putInt("melt", melt);
+        tag.putInt("crucibleBake", crucibleBake);
+        tag.putBoolean("fused", fused);
         tag.putBoolean("burning", burning);
         tag.putBoolean("lit", lit);
         long[] keys = new long[baking.size()];
@@ -389,6 +505,11 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         bellows = tag.getDouble("bellows");
         charcoal = tag.getInt("charcoal");
         ash = tag.getInt("ash");
+        crucible = tag.getInt("crucible");
+        ore = tag.getInt("ore");
+        melt = tag.getInt("melt");
+        crucibleBake = tag.getInt("crucibleBake");
+        fused = tag.getBoolean("fused");
         burning = tag.contains("burning") ? tag.getBoolean("burning") : burnLeft > 0;
         lit = tag.getBoolean("lit");
         baking.clear();

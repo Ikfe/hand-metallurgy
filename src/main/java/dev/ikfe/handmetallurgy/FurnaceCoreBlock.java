@@ -43,6 +43,10 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, 3);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final IntegerProperty ASH = IntegerProperty.create("ash", 0, 2);
+    /** 0: none, 1: raw crucible, 2: fired crucible. */
+    public static final IntegerProperty CRUCIBLE = IntegerProperty.create("crucible", 0, 2);
+    /** 0: empty, 1-4: crushed ore, 5-8: molten, 9-12: cooled copper (the number is the fill level). */
+    public static final IntegerProperty CONTENT = IntegerProperty.create("content", 0, 12);
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
     private static final int[] LIT_LIGHT = {8, 15, 15, 15, 15};
     private static final int[] EMBER_LIGHT = {0, 4, 7, 10, 12};
@@ -58,12 +62,13 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public FurnaceCoreBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(HEAT, 0).setValue(FUEL, 0)
-                .setValue(LIT, false).setValue(FIRED, false).setValue(ASH, 0));
+                .setValue(LIT, false).setValue(FIRED, false).setValue(ASH, 0)
+                .setValue(CRUCIBLE, 0).setValue(CONTENT, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HEAT, FUEL, LIT, FIRED, ASH);
+        builder.add(HEAT, FUEL, LIT, FIRED, ASH, CRUCIBLE, CONTENT);
     }
 
     /** The whole cell can be aimed at (to reach the tray through the window), but you can walk over the tray. */
@@ -97,6 +102,21 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (stack.is(ModBlocks.CRUSHED_COPPER_ORE.get())) {
+            if (!level.isClientSide && core.loadOre(player)) {
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        boolean rawCrucible = stack.is(ModBlocks.RAW_CRUCIBLE.get());
+        if (rawCrucible || stack.is(ModBlocks.CRUCIBLE.get())) {
+            if (!level.isClientSide && core.placeCrucible(player, !rawCrucible)) {
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         boolean poker = stack.is(ModBlocks.POKER.get());
         if (poker || stack.is(ItemTags.SHOVELS)) {
@@ -146,8 +166,13 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     }
 
     private static void ejectAsh(Level level, BlockPos pos, Direction dir, int count) {
+        eject(level, pos, dir, new ItemStack(ModBlocks.ASH.get(), count));
+    }
+
+    /** Throws an item out of the firebox towards the player. */
+    private static void eject(Level level, BlockPos pos, Direction dir, ItemStack stack) {
         ItemEntity item = new ItemEntity(level, pos.getX() + 0.5 + dir.getStepX() * 0.7, pos.getY() + 0.3,
-                pos.getZ() + 0.5 + dir.getStepZ() * 0.7, new ItemStack(ModBlocks.ASH.get(), count),
+                pos.getZ() + 0.5 + dir.getStepZ() * 0.7, stack,
                 dir.getStepX() * 0.15, 0.1, dir.getStepZ() * 0.15);
         item.setDefaultPickUpDelay();
         level.addFreshEntity(item);
@@ -157,7 +182,19 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core) {
-            core.report(player);
+            if (player.isShiftKeyDown() && core.crucible != 0) {
+                // Sneak + empty hand: take the cold crucible out. Hot ones need tongs (coming later).
+                if (core.canTakeOut(player)) {
+                    Direction toPlayer = hit.getDirection().getAxis().isHorizontal()
+                            ? hit.getDirection() : player.getDirection().getOpposite();
+                    for (ItemStack out : core.takeOut()) {
+                        eject(level, pos, toPlayer, out);
+                    }
+                    level.playSound(null, pos, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.6F, 1.2F);
+                }
+            } else {
+                core.report(player);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -171,6 +208,11 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             }
             if (core.ash > 0) {
                 Block.popResource(level, pos, new ItemStack(ModBlocks.ASH.get(), core.ash));
+            }
+            if (core.crucible != 0) {
+                for (ItemStack out : core.takeOut()) {
+                    Block.popResource(level, pos, out);
+                }
             }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);

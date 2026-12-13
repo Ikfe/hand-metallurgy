@@ -204,6 +204,130 @@
       "apply": {
         "model": "hand_metallurgy:block/core_ash_2"
       }
+    },
+    {
+      "when": {
+        "crucible": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_raw"
+      }
+    },
+    {
+      "when": {
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fired"
+      }
+    },
+    {
+      "when": {
+        "content": "1",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_ore_1"
+      }
+    },
+    {
+      "when": {
+        "content": "2",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_ore_2"
+      }
+    },
+    {
+      "when": {
+        "content": "3",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_ore_3"
+      }
+    },
+    {
+      "when": {
+        "content": "4",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_ore_4"
+      }
+    },
+    {
+      "when": {
+        "content": "5",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_melt_1"
+      }
+    },
+    {
+      "when": {
+        "content": "6",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_melt_2"
+      }
+    },
+    {
+      "when": {
+        "content": "7",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_melt_3"
+      }
+    },
+    {
+      "when": {
+        "content": "8",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_melt_4"
+      }
+    },
+    {
+      "when": {
+        "content": "9",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_copper_1"
+      }
+    },
+    {
+      "when": {
+        "content": "10",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_copper_2"
+      }
+    },
+    {
+      "when": {
+        "content": "11",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_copper_3"
+      }
+    },
+    {
+      "when": {
+        "content": "12",
+        "crucible": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_fill_copper_4"
+      }
     }
   ]
 }

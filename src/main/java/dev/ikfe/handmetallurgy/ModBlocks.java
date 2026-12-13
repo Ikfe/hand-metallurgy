@@ -47,6 +47,12 @@ public final class ModBlocks {
     public static final DeferredItem<Item> POKER = ITEMS.registerSimpleItem("poker",
             new Item.Properties().stacksTo(1).durability(250));
 
+    public static final DeferredItem<Item> HAMMER = ITEMS.registerSimpleItem("hammer",
+            new Item.Properties().stacksTo(1).durability(120));
+    public static final DeferredItem<Item> CRUSHED_COPPER_ORE = ITEMS.registerSimpleItem("crushed_copper_ore");
+    public static final DeferredItem<Item> RAW_CRUCIBLE = ITEMS.registerSimpleItem("raw_crucible");
+    public static final DeferredItem<Item> CRUCIBLE = ITEMS.registerSimpleItem("crucible");
+
     static {
         ITEMS.registerSimpleBlockItem(SOOTY_DIRT);
         ITEMS.registerSimpleBlockItem(CHARCOAL_HEAP);
