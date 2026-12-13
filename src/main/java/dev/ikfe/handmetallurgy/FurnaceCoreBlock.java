@@ -1,5 +1,7 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
@@ -96,15 +98,23 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (stack.is(ItemTags.SHOVELS)) {
+        boolean poker = stack.is(ModBlocks.POKER.get());
+        if (poker || stack.is(ItemTags.SHOVELS)) {
             if (!level.isClientSide) {
                 if (core.ash == 0) {
                     player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.no_ash"), true);
-                } else if (core.lit) {
-                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.ash_hot"), true);
+                } else if (!poker && core.hasCoal()) {
+                    // A shovel would scoop the charcoal out with the ash.
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.wait_coal"), true);
                 } else {
-                    int taken = core.takeAsh();
-                    Block.popResource(level, pos.above(), new ItemStack(ModBlocks.ASH.get(), taken));
+                    // The poker takes one piece per click, the shovel all of it. Ash is thrown towards the player.
+                    int taken = core.takeAsh(poker ? 1 : Integer.MAX_VALUE);
+                    Direction toPlayer = hit.getDirection().getAxis().isHorizontal()
+                            ? hit.getDirection() : player.getDirection().getOpposite();
+                    ejectAsh(level, pos, toPlayer, taken);
+                    if (poker) {
+                        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                    }
                     level.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
                 }
             }
@@ -133,6 +143,14 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    private static void ejectAsh(Level level, BlockPos pos, Direction dir, int count) {
+        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5 + dir.getStepX() * 0.7, pos.getY() + 0.3,
+                pos.getZ() + 0.5 + dir.getStepZ() * 0.7, new ItemStack(ModBlocks.ASH.get(), count),
+                dir.getStepX() * 0.15, 0.1, dir.getStepZ() * 0.15);
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
     }
 
     @Override

@@ -318,10 +318,15 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** Empty hand takes the ash out, but only when the fire is out. Returns the number of ash pieces taken. */
-    int takeAsh() {
-        int taken = ash;
-        ash = 0;
+    /** True while there is charcoal in the tray, including the piece that is burning. */
+    boolean hasCoal() {
+        return charcoal > 0 || burning;
+    }
+
+    /** Takes up to max pieces of ash out. Returns how many were taken. */
+    int takeAsh(int max) {
+        int taken = Math.min(ash, max);
+        ash -= taken;
         setChanged();
         return taken;
     }
@@ -340,14 +345,15 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
         problem = scan(server);
         valid = problem == null;
+        Component message;
         if (!valid) {
-            player.displayClientMessage(problem, true);
-            return;
+            message = problem;
+        } else {
+            Component state = Component.translatable(unfired
+                    ? "message.hand_metallurgy.furnace.unbaked" : "message.hand_metallurgy.furnace.baked");
+            message = Component.translatable("message.hand_metallurgy.furnace.status",
+                    state, charcoal, MAX_CHARCOAL, ash);
         }
-        Component state = Component.translatable(unfired
-                ? "message.hand_metallurgy.furnace.unbaked" : "message.hand_metallurgy.furnace.baked");
-        Component message = Component.translatable("message.hand_metallurgy.furnace.status",
-                state, charcoal, MAX_CHARCOAL, ash);
         if (player.isCreative()) {
             message = Component.empty().append(message).append(" | " + Math.round(temp) + " °C");
         }

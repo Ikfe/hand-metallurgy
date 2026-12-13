@@ -44,6 +44,9 @@ public final class ModBlocks {
 
     public static final DeferredItem<AshItem> ASH = ITEMS.registerItem("ash", AshItem::new, new Item.Properties());
 
+    public static final DeferredItem<Item> POKER = ITEMS.registerSimpleItem("poker",
+            new Item.Properties().stacksTo(1).durability(250));
+
     static {
         ITEMS.registerSimpleBlockItem(SOOTY_DIRT);
         ITEMS.registerSimpleBlockItem(CHARCOAL_HEAP);
