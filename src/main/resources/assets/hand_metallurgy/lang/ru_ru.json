@@ -26,5 +26,16 @@
   "message.hand_metallurgy.bellows.blind": "Носик фурмы глухой: проткни его палкой",
   "message.hand_metallurgy.tuyere.fired": "Обожжённый носик уже не проткнуть",
   "item.hand_metallurgy.poker": "Кочерга",
-  "message.hand_metallurgy.furnace.wait_coal": "Мне лучше дождаться, когда догорит уголь"
+  "message.hand_metallurgy.furnace.wait_coal": "Мне лучше дождаться, когда догорит уголь",
+  "item.hand_metallurgy.hammer": "Молот",
+  "item.hand_metallurgy.crushed_copper_ore": "Дроблёная медная руда",
+  "item.hand_metallurgy.raw_crucible": "Сырой тигель",
+  "item.hand_metallurgy.crucible": "Тигель",
+  "message.hand_metallurgy.furnace.no_crucible": "Сначала нужно поставить тигель в топку",
+  "message.hand_metallurgy.furnace.crucible_raw": "Тигель сырой, его сначала нужно обжечь в печи",
+  "message.hand_metallurgy.furnace.crucible_full": "Тигель полон",
+  "message.hand_metallurgy.furnace.fused": "В тигле уже расплав, сначала нужно достать его",
+  "message.hand_metallurgy.furnace.has_crucible": "В топке уже стоит тигель",
+  "message.hand_metallurgy.furnace.place_hot": "Слишком горячо: тигель в горячую топку не поставить",
+  "message.hand_metallurgy.furnace.crucible_hot": "Слишком горячо: тигель пока не достать"
 }

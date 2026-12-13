@@ -26,5 +26,16 @@
   "message.hand_metallurgy.bellows.blind": "The tuyere nozzle is blind: poke it with a stick",
   "message.hand_metallurgy.tuyere.fired": "A fired nozzle can no longer be pierced",
   "item.hand_metallurgy.poker": "Poker",
-  "message.hand_metallurgy.furnace.wait_coal": "I'd better wait until the charcoal burns out"
+  "message.hand_metallurgy.furnace.wait_coal": "I'd better wait until the charcoal burns out",
+  "item.hand_metallurgy.hammer": "Hammer",
+  "item.hand_metallurgy.crushed_copper_ore": "Crushed Copper Ore",
+  "item.hand_metallurgy.raw_crucible": "Raw Crucible",
+  "item.hand_metallurgy.crucible": "Crucible",
+  "message.hand_metallurgy.furnace.no_crucible": "Place a crucible in the firebox first",
+  "message.hand_metallurgy.furnace.crucible_raw": "The crucible is raw: bake it in the furnace first",
+  "message.hand_metallurgy.furnace.crucible_full": "The crucible is full",
+  "message.hand_metallurgy.furnace.fused": "The crucible already holds a melt: take it out first",
+  "message.hand_metallurgy.furnace.has_crucible": "There is already a crucible in the firebox",
+  "message.hand_metallurgy.furnace.place_hot": "Too hot: you cannot put a crucible into a hot firebox",
+  "message.hand_metallurgy.furnace.crucible_hot": "Too hot: the crucible cannot be taken out yet"
 }
