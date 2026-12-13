@@ -1,11 +1,13 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
@@ -39,6 +41,8 @@ public final class ModBlocks {
     public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.registerBlock(
             "bellows", BellowsBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+
+    public static final DeferredItem<AshItem> ASH = ITEMS.registerItem("ash", AshItem::new, new Item.Properties());
 
     static {
         ITEMS.registerSimpleBlockItem(SOOTY_DIRT);

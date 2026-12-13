@@ -19,5 +19,7 @@
   "message.hand_metallurgy.furnace.bad_ring": "The middle layer needs a window (empty or shuttered), a tuyere and two clay walls",
   "message.hand_metallurgy.furnace.baked": "furnace baked",
   "message.hand_metallurgy.furnace.unbaked": "furnace unbaked, needs firing",
-  "message.hand_metallurgy.furnace.status": "Structure OK, %s. Charcoal: %s of %s"
+  "message.hand_metallurgy.furnace.status": "Structure is fine, %s. Charcoal: %s of %s, ash: %s",
+  "item.hand_metallurgy.ash": "Ash",
+  "message.hand_metallurgy.furnace.ash_hot": "The ash is still hot: wait until the charcoal burns out"
 }

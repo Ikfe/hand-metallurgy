@@ -1,5 +1,6 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +39,7 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final IntegerProperty HEAT = IntegerProperty.create("heat", 0, 4);
     public static final IntegerProperty FUEL = IntegerProperty.create("fuel", 0, 3);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final IntegerProperty ASH = IntegerProperty.create("ash", 0, 2);
     public static final BooleanProperty FIRED = BooleanProperty.create("fired");
     private static final int[] LIT_LIGHT = {8, 15, 15, 15, 15};
     private static final int[] EMBER_LIGHT = {0, 4, 7, 10, 12};
@@ -53,12 +55,12 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public FurnaceCoreBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(HEAT, 0).setValue(FUEL, 0)
-                .setValue(LIT, false).setValue(FIRED, false));
+                .setValue(LIT, false).setValue(FIRED, false).setValue(ASH, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HEAT, FUEL, LIT, FIRED);
+        builder.add(HEAT, FUEL, LIT, FIRED, ASH);
     }
 
     /** The whole cell can be aimed at (to reach the tray through the window), but you can walk over the tray. */
@@ -122,7 +124,17 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core) {
-            core.report(player);
+            if (core.ash > 0 && player.getMainHandItem().isEmpty()) {
+                if (core.lit) {
+                    player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.ash_hot"), true);
+                } else {
+                    int taken = core.takeAsh();
+                    Block.popResource(level, pos.above(), new ItemStack(ModBlocks.ASH.get(), taken));
+                    level.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+                }
+            } else {
+                core.report(player);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -130,8 +142,13 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && !level.isClientSide
-                && level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core && core.charcoal > 0) {
-            Block.popResource(level, pos, new ItemStack(Items.CHARCOAL, core.charcoal));
+                && level.getBlockEntity(pos) instanceof FurnaceCoreBlockEntity core) {
+            if (core.charcoal > 0) {
+                Block.popResource(level, pos, new ItemStack(Items.CHARCOAL, core.charcoal));
+            }
+            if (core.ash > 0) {
+                Block.popResource(level, pos, new ItemStack(ModBlocks.ASH.get(), core.ash));
+            }
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
@@ -139,5 +156,11 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return ClayMining.progress(state.getValue(FIRED), player);
+    }
+
+    /** Fired clay sounds like terracotta (stone), raw clay keeps its soft sound. */
+    @Override
+    public SoundType getSoundType(BlockState state) {
+        return state.getValue(FIRED) ? SoundType.STONE : super.getSoundType(state);
     }
 }

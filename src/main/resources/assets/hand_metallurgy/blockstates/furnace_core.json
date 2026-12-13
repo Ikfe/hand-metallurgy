@@ -186,6 +186,24 @@
       "apply": {
         "model": "hand_metallurgy:block/core_flame_4"
       }
+    },
+    {
+      "when": {
+        "ash": "1",
+        "fuel": "0"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_ash_1"
+      }
+    },
+    {
+      "when": {
+        "ash": "2",
+        "fuel": "0"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/core_ash_2"
+      }
     }
   ]
 }

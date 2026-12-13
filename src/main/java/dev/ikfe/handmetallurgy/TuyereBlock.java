@@ -1,5 +1,6 @@
 package dev.ikfe.handmetallurgy;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
@@ -35,5 +36,11 @@ public class TuyereBlock extends Block {
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return ClayMining.progress(state.getValue(FIRED), player);
+    }
+
+    /** Fired clay sounds like terracotta (stone), raw clay keeps its soft sound. */
+    @Override
+    public SoundType getSoundType(BlockState state) {
+        return state.getValue(FIRED) ? SoundType.STONE : super.getSoundType(state);
     }
 }

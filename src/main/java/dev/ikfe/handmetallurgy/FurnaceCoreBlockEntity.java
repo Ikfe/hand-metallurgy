@@ -33,6 +33,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
     double burnLeft;
     double bellows;
     int charcoal;
+    int ash;
+    boolean burning;
     boolean lit;
     long lastPump;
 
@@ -163,9 +165,14 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         if (lit) {
             burnLeft -= 1 + bellows * 0.8;
             if (burnLeft <= 0) {
+                if (burning) {
+                    ash++;
+                    burning = false;
+                }
                 if (charcoal > 0) {
                     charcoal--;
                     burnLeft += CHARCOAL_BURN;
+                    burning = true;
                 } else {
                     lit = false;
                 }
@@ -233,11 +240,13 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         if (!current.is(ModBlocks.FURNACE_CORE.get())) {
             return;
         }
+        int ashLevel = ash == 0 ? 0 : ash <= 3 ? 1 : 2;
         int heat = temp < 100 ? 0 : temp < 600 ? 1 : temp < 1000 ? 2 : temp < 1200 ? 3 : 4;
-        int pieces = charcoal + (lit && burnLeft > 0 ? 1 : 0);
+        int pieces = charcoal + (burning ? 1 : 0);
         int fuel = pieces == 0 ? 0 : pieces <= 2 ? 1 : pieces <= 5 ? 2 : 3;
         BlockState next = current.setValue(FurnaceCoreBlock.HEAT, heat)
-                .setValue(FurnaceCoreBlock.FUEL, fuel).setValue(FurnaceCoreBlock.LIT, lit);
+                .setValue(FurnaceCoreBlock.FUEL, fuel).setValue(FurnaceCoreBlock.LIT, lit)
+                .setValue(FurnaceCoreBlock.ASH, ashLevel);
         if (!next.equals(current)) {
             level.setBlock(worldPosition, next, 3);
         }
@@ -261,8 +270,9 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
     }
 
+    /** Charcoal, the piece that is burning and the ash all share the same eight places in the tray. */
     boolean addCharcoal() {
-        if (charcoal >= MAX_CHARCOAL) {
+        if (charcoal + ash + (burning ? 1 : 0) >= MAX_CHARCOAL) {
             return false;
         }
         charcoal++;
@@ -294,6 +304,14 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** Empty hand takes the ash out, but only when the fire is out. Returns the number of ash pieces taken. */
+    int takeAsh() {
+        int taken = ash;
+        ash = 0;
+        setChanged();
+        return taken;
+    }
+
     void pump(long time) {
         if (time - lastPump < 8) {
             return;
@@ -315,7 +333,7 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         Component state = Component.translatable(unfired
                 ? "message.hand_metallurgy.furnace.unbaked" : "message.hand_metallurgy.furnace.baked");
         Component message = Component.translatable("message.hand_metallurgy.furnace.status",
-                state, charcoal, MAX_CHARCOAL);
+                state, charcoal, MAX_CHARCOAL, ash);
         if (player.isCreative()) {
             message = Component.empty().append(message).append(" | " + Math.round(temp) + " °C");
         }
@@ -329,6 +347,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         tag.putDouble("burnLeft", burnLeft);
         tag.putDouble("bellows", bellows);
         tag.putInt("charcoal", charcoal);
+        tag.putInt("ash", ash);
+        tag.putBoolean("burning", burning);
         tag.putBoolean("lit", lit);
         long[] keys = new long[baking.size()];
         int[] values = new int[baking.size()];
@@ -348,6 +368,8 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         burnLeft = tag.getDouble("burnLeft");
         bellows = tag.getDouble("bellows");
         charcoal = tag.getInt("charcoal");
+        ash = tag.getInt("ash");
+        burning = tag.contains("burning") ? tag.getBoolean("burning") : burnLeft > 0;
         lit = tag.getBoolean("lit");
         baking.clear();
         long[] keys = tag.getLongArray("bakeKeys");

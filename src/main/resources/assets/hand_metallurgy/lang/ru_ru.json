@@ -19,5 +19,7 @@
   "message.hand_metallurgy.furnace.bad_ring": "В среднем слое нужны: окошко (пустое место или заслонка), фурма и две глиняные стенки",
   "message.hand_metallurgy.furnace.baked": "печь обожжена",
   "message.hand_metallurgy.furnace.unbaked": "печь сырая, нужен обжиг",
-  "message.hand_metallurgy.furnace.status": "Постройка в порядке, %s. Угля: %s из %s"
+  "message.hand_metallurgy.furnace.status": "Постройка в порядке, %s. Угля: %s из %s, золы: %s",
+  "item.hand_metallurgy.ash": "Зола",
+  "message.hand_metallurgy.furnace.ash_hot": "Зола ещё горячая: подожди, пока уголь догорит"
 }
