@@ -117,8 +117,8 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        boolean rawCrucible = stack.is(ModBlocks.RAW_CRUCIBLE.get());
-        if (rawCrucible || stack.is(ModBlocks.CRUCIBLE.get())) {
+        boolean rawCrucible = stack.is(ModBlocks.RAW_CRUCIBLE.asItem());
+        if (rawCrucible || stack.is(ModBlocks.CRUCIBLE.asItem())) {
             if (!level.isClientSide && core.placeCrucible(player, !rawCrucible)) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);

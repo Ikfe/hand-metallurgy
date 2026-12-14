@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "hand_metallurgy:block/crucible_ore",
+    "particle": "hand_metallurgy:block/crucible_ore"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        3,
+        5
+      ],
+      "to": [
+        11,
+        5.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            5,
+            10.5,
+            11,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            5,
+            10.5,
+            11,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            5,
+            10.5,
+            11,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            5,
+            10.5,
+            11,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        }
+      }
+    }
+  ]
+}

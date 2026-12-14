@@ -39,23 +39,27 @@ public final class ShapingEvents {
         }
         BlockState state = level.getBlockState(pos);
 
-        // Hammer in one hand, raw copper in the other, right-click the top of stone: crushed ore.
-        if (event.getHand() == InteractionHand.MAIN_HAND && face == Direction.UP
-                && state.is(Blocks.STONE)) {
-            ItemStack main = player.getMainHandItem();
-            ItemStack off = player.getOffhandItem();
-            ItemStack hammer = main.is(ModBlocks.HAMMER.get()) ? main : off.is(ModBlocks.HAMMER.get()) ? off : null;
-            ItemStack rawOre = main.is(Items.RAW_COPPER) ? main : off.is(Items.RAW_COPPER) ? off : null;
-            if (hammer != null && rawOre != null) {
-                if (!level.isClientSide) {
-                    rawOre.consume(1, player);
-                    hammer.hurtAndBreak(1, player, hammer == main ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-                    Block.popResourceFromFace(level, pos, face, new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get()));
-                    level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 0.8F);
-                }
-                finish(event, level);
-                return;
+        // Raw copper in hand, right-click the top of plain stone: the ore lies there, ready for the hammer.
+        if (stack.is(Items.RAW_COPPER) && face == Direction.UP && state.is(Blocks.STONE)
+                && level.getBlockState(pos.above()).canBeReplaced()) {
+            if (!level.isClientSide) {
+                level.setBlock(pos.above(), ModBlocks.LAID_ORE.get().defaultBlockState(), 3);
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
             }
+            finish(event, level);
+            return;
+        }
+        // Hammer on the laid ore: it is crushed.
+        if (stack.is(ModBlocks.HAMMER.get()) && state.is(ModBlocks.LAID_ORE.get())) {
+            if (!level.isClientSide) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                Block.popResource(level, pos, new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get()));
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+                level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
+            finish(event, level);
+            return;
         }
 
         if (stack.is(ItemTags.SHOVELS) && state.is(Blocks.CLAY) && face != Direction.DOWN) {

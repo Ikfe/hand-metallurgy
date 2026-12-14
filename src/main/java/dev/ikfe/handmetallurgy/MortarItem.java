@@ -3,10 +3,15 @@ package dev.ikfe.handmetallurgy;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Stone mortar with a pestle. It stays in the crafting grid after crafting and loses one point of durability. */
+/** Mortar with a pestle. It stays in the crafting grid after crafting and loses one point of durability. */
 public class MortarItem extends Item {
     public MortarItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return true;
     }
 
     @Override

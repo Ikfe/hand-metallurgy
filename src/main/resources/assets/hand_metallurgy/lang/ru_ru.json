@@ -29,8 +29,6 @@
   "message.hand_metallurgy.furnace.wait_coal": "Мне лучше дождаться, когда догорит уголь",
   "item.hand_metallurgy.hammer": "Молот",
   "item.hand_metallurgy.crushed_copper_ore": "Дроблёная медная руда",
-  "item.hand_metallurgy.raw_crucible": "Сырой тигель",
-  "item.hand_metallurgy.crucible": "Тигель",
   "message.hand_metallurgy.furnace.no_crucible": "Сначала нужно поставить тигель в топку",
   "message.hand_metallurgy.furnace.crucible_raw": "Тигель сырой, его сначала нужно обжечь в печи",
   "message.hand_metallurgy.furnace.crucible_full": "Тигель полон",
@@ -38,8 +36,13 @@
   "message.hand_metallurgy.furnace.has_crucible": "В топке уже стоит тигель",
   "message.hand_metallurgy.furnace.place_hot": "Слишком горячо: тигель в горячую топку не поставить",
   "message.hand_metallurgy.furnace.crucible_hot": "Слишком горячо: тигель пока не достать",
-  "item.hand_metallurgy.mortar": "Ступка",
   "item.hand_metallurgy.crushed_charcoal": "Дроблёный уголь",
   "item.hand_metallurgy.copper_mix": "Медно-угольная смесь",
-  "message.hand_metallurgy.furnace.needs_mix": "Руду нужно смешать с дроблёным углём (на верстаке)"
+  "message.hand_metallurgy.furnace.needs_mix": "Руду нужно смешать с дроблёным углём (на верстаке)",
+  "item.hand_metallurgy.wooden_mortar": "Деревянная ступка",
+  "item.hand_metallurgy.stone_mortar": "Каменная ступка",
+  "block.hand_metallurgy.raw_crucible": "Сырой тигель",
+  "block.hand_metallurgy.crucible": "Тигель",
+  "block.hand_metallurgy.laid_ore": "Медная руда на камне",
+  "message.hand_metallurgy.bellows.tuyere_raw": "Фурма ещё сырая, мехи не работают"
 }

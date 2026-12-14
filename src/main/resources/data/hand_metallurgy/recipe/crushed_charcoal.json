@@ -2,9 +2,14 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "hand_metallurgy:mortar"
-    },
+    [
+      {
+        "item": "hand_metallurgy:wooden_mortar"
+      },
+      {
+        "item": "hand_metallurgy:stone_mortar"
+      }
+    ],
     [
       {
         "item": "minecraft:charcoal"

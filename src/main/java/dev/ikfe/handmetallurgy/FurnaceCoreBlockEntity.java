@@ -25,6 +25,8 @@ import java.util.Map;
 public class FurnaceCoreBlockEntity extends BlockEntity {
     public static final int MAX_CHARCOAL = 8;
     public static final int MAX_ORE = 8;
+    private static final double BASE_HEAT = 680;     // degrees above ambient without bellows
+    private static final double BELLOWS_HEAT = 450;   // extra degrees with full bellows (1150 at most)
     private static final double COPPER_MELT_TEMP = 1085;
     private static final int COPPER_MELT_TICKS = 30 * 20;   // time above the melting point until the ore has fused
     private static final int CRUCIBLE_BAKE_TICKS = 60 * 20; // raw crucible bakes after a minute at 500+ degrees
@@ -208,12 +210,13 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
         }
         bellows = Math.max(0, bellows - 0.003);
 
-        // Open window or damaged walls lose most of the heat. Equilibrium: 900 degrees, up to 1400 with full bellows.
+        // Open window or damaged walls lose most of the heat. A clay furnace with a simple bellows tops out at
+        // about 1150 degrees (copper melts at 1085): it takes steady pumping to get there.
         double target = AMBIENT;
         if (lit) {
-            target = AMBIENT + (880 + 500 * bellows) * (valid && closed ? 1.0 : 0.4);
+            target = AMBIENT + (BASE_HEAT + BELLOWS_HEAT * bellows) * (valid && closed ? 1.0 : 0.4);
         }
-        double k = target > temp ? 0.0012 : (valid && closed ? 0.0006 : 0.0015);
+        double k = target > temp ? 0.0008 + 0.0002 * bellows : (valid && closed ? 0.0006 : 0.0015);
         temp += (target - temp) * k;
 
         tickBaking(level);

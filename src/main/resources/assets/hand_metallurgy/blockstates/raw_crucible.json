@@ -1,0 +1,41 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_block_raw"
+      }
+    },
+    {
+      "when": {
+        "level": "1"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_block_fill_1"
+      }
+    },
+    {
+      "when": {
+        "level": "2"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_block_fill_2"
+      }
+    },
+    {
+      "when": {
+        "level": "3"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_block_fill_3"
+      }
+    },
+    {
+      "when": {
+        "level": "4"
+      },
+      "apply": {
+        "model": "hand_metallurgy:block/crucible_block_fill_4"
+      }
+    }
+  ]
+}

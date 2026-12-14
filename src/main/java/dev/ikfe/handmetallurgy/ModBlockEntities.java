@@ -18,6 +18,10 @@ public final class ModBlockEntities {
             "bellows", () -> BlockEntityType.Builder.of(
                     BellowsBlockEntity::new, ModBlocks.BELLOWS.get()).build(null));
 
+    public static final Supplier<BlockEntityType<CrucibleBlockEntity>> CRUCIBLE = TYPES.register(
+            "crucible", () -> BlockEntityType.Builder.of(
+                    CrucibleBlockEntity::new, ModBlocks.RAW_CRUCIBLE.get(), ModBlocks.CRUCIBLE.get()).build(null));
+
     private ModBlockEntities() {
     }
 }

@@ -6,6 +6,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,6 +39,20 @@ public final class ModBlocks {
                     .lightLevel(FurnaceCoreBlock::light)
                     .noOcclusion());
 
+    /** Crucibles are blocks: they can stand anywhere, like a pot, and can be filled there. */
+    public static final DeferredBlock<CrucibleBlock> RAW_CRUCIBLE = BLOCKS.registerBlock(
+            "raw_crucible", props -> new CrucibleBlock(props, false),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.CLAY).noOcclusion());
+
+    public static final DeferredBlock<CrucibleBlock> CRUCIBLE = BLOCKS.registerBlock(
+            "crucible", props -> new CrucibleBlock(props, true),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.TERRACOTTA).noOcclusion());
+
+    /** A raw copper ore laid on stone, waiting for the hammer. */
+    public static final DeferredBlock<LaidOreBlock> LAID_ORE = BLOCKS.registerBlock(
+            "laid_ore", LaidOreBlock::new, BlockBehaviour.Properties.of().noCollission().instabreak()
+                    .noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY));
+
     public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.registerBlock(
             "bellows", BellowsBlock::new, BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion());
@@ -50,10 +65,10 @@ public final class ModBlocks {
     public static final DeferredItem<Item> HAMMER = ITEMS.registerSimpleItem("hammer",
             new Item.Properties().stacksTo(1).durability(120));
     public static final DeferredItem<Item> CRUSHED_COPPER_ORE = ITEMS.registerSimpleItem("crushed_copper_ore");
-    public static final DeferredItem<Item> RAW_CRUCIBLE = ITEMS.registerSimpleItem("raw_crucible");
-    public static final DeferredItem<Item> CRUCIBLE = ITEMS.registerSimpleItem("crucible");
 
-    public static final DeferredItem<MortarItem> MORTAR = ITEMS.registerItem("mortar", MortarItem::new,
+    public static final DeferredItem<MortarItem> WOODEN_MORTAR = ITEMS.registerItem("wooden_mortar", MortarItem::new,
+            new Item.Properties().stacksTo(1).durability(8));
+    public static final DeferredItem<MortarItem> STONE_MORTAR = ITEMS.registerItem("stone_mortar", MortarItem::new,
             new Item.Properties().stacksTo(1).durability(64));
     public static final DeferredItem<Item> CRUSHED_CHARCOAL = ITEMS.registerSimpleItem("crushed_charcoal");
     public static final DeferredItem<Item> COPPER_MIX = ITEMS.registerSimpleItem("copper_mix");
@@ -67,6 +82,8 @@ public final class ModBlocks {
         ITEMS.registerSimpleBlockItem(CLAY_TUYERE);
         ITEMS.registerSimpleBlockItem(FURNACE_CORE);
         ITEMS.registerSimpleBlockItem(BELLOWS);
+        ITEMS.registerSimpleBlockItem(RAW_CRUCIBLE);
+        ITEMS.registerSimpleBlockItem(CRUCIBLE);
     }
 
     private ModBlocks() {

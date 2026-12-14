@@ -2,19 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "C C",
-    "CSC"
+    "PSP",
+    " P "
   ],
   "key": {
-    "C": {
-      "tag": "minecraft:stone_crafting_materials"
+    "P": {
+      "tag": "minecraft:planks"
     },
     "S": {
       "item": "minecraft:stick"
     }
   },
   "result": {
-    "id": "hand_metallurgy:mortar",
+    "id": "hand_metallurgy:wooden_mortar",
     "count": 1
   }
 }

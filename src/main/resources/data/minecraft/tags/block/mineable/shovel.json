@@ -5,6 +5,7 @@
     "hand_metallurgy:clay_plug",
     "hand_metallurgy:clay_chimney",
     "hand_metallurgy:clay_tuyere",
-    "hand_metallurgy:furnace_core"
+    "hand_metallurgy:furnace_core",
+    "hand_metallurgy:raw_crucible"
   ]
 }

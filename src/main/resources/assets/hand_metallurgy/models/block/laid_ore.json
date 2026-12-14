@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "hand_metallurgy:block/laid_ore",
+    "particle": "hand_metallurgy:block/laid_ore"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        9,
+        3,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            4,
+            13,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            4,
+            13,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            4,
+            13,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            4,
+            13,
+            9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            4,
+            4,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            4,
+            4,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        7
+      ],
+      "to": [
+        12,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            8,
+            14,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            8,
+            14,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            7,
+            14,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            7,
+            14,
+            11,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            8,
+            7,
+            12,
+            11
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            8,
+            7,
+            12,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        9
+      ],
+      "to": [
+        9,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            5,
+            14,
+            9,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            5,
+            14,
+            9,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            9,
+            14,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            9,
+            14,
+            12,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            5,
+            9,
+            9,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            5,
+            9,
+            9,
+            12
+          ]
+        }
+      }
+    }
+  ]
+}
