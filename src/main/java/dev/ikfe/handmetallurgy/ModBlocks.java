@@ -53,6 +53,11 @@ public final class ModBlocks {
     public static final DeferredItem<Item> RAW_CRUCIBLE = ITEMS.registerSimpleItem("raw_crucible");
     public static final DeferredItem<Item> CRUCIBLE = ITEMS.registerSimpleItem("crucible");
 
+    public static final DeferredItem<MortarItem> MORTAR = ITEMS.registerItem("mortar", MortarItem::new,
+            new Item.Properties().stacksTo(1).durability(64));
+    public static final DeferredItem<Item> CRUSHED_CHARCOAL = ITEMS.registerSimpleItem("crushed_charcoal");
+    public static final DeferredItem<Item> COPPER_MIX = ITEMS.registerSimpleItem("copper_mix");
+
     static {
         ITEMS.registerSimpleBlockItem(SOOTY_DIRT);
         ITEMS.registerSimpleBlockItem(CHARCOAL_HEAP);

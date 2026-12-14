@@ -341,10 +341,10 @@ public class FurnaceCoreBlockEntity extends BlockEntity {
                     out.add(new ItemStack(Items.COPPER_INGOT, ore / 2));
                 }
                 if (ore % 2 == 1) {
-                    out.add(new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get()));
+                    out.add(new ItemStack(ModBlocks.COPPER_MIX.get()));
                 }
             } else {
-                out.add(new ItemStack(ModBlocks.CRUSHED_COPPER_ORE.get(), ore));
+                out.add(new ItemStack(ModBlocks.COPPER_MIX.get(), ore));
             }
         }
         crucible = 0;

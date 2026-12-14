@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "hand_metallurgy:crushed_copper_ore"
+    },
+    {
+      "item": "hand_metallurgy:crushed_copper_ore"
+    },
+    {
+      "item": "hand_metallurgy:crushed_charcoal"
+    }
+  ],
+  "result": {
+    "id": "hand_metallurgy:copper_mix",
+    "count": 2
+  }
+}

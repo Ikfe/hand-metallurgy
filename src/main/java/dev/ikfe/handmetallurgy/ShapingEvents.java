@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.neoforged.neoforge.common.Tags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +41,7 @@ public final class ShapingEvents {
 
         // Hammer in one hand, raw copper in the other, right-click the top of stone: crushed ore.
         if (event.getHand() == InteractionHand.MAIN_HAND && face == Direction.UP
-                && (state.is(Tags.Blocks.STONES) || state.is(Tags.Blocks.COBBLESTONES))) {
+                && state.is(Blocks.STONE)) {
             ItemStack main = player.getMainHandItem();
             ItemStack off = player.getOffhandItem();
             ItemStack hammer = main.is(ModBlocks.HAMMER.get()) ? main : off.is(ModBlocks.HAMMER.get()) ? off : null;

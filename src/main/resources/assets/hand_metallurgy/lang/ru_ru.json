@@ -37,5 +37,9 @@
   "message.hand_metallurgy.furnace.fused": "В тигле уже расплав, сначала нужно достать его",
   "message.hand_metallurgy.furnace.has_crucible": "В топке уже стоит тигель",
   "message.hand_metallurgy.furnace.place_hot": "Слишком горячо: тигель в горячую топку не поставить",
-  "message.hand_metallurgy.furnace.crucible_hot": "Слишком горячо: тигель пока не достать"
+  "message.hand_metallurgy.furnace.crucible_hot": "Слишком горячо: тигель пока не достать",
+  "item.hand_metallurgy.mortar": "Ступка",
+  "item.hand_metallurgy.crushed_charcoal": "Дроблёный уголь",
+  "item.hand_metallurgy.copper_mix": "Медно-угольная смесь",
+  "message.hand_metallurgy.furnace.needs_mix": "Руду нужно смешать с дроблёным углём (на верстаке)"
 }

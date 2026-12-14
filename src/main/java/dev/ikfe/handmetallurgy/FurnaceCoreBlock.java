@@ -104,6 +104,13 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (stack.is(ModBlocks.CRUSHED_COPPER_ORE.get())) {
+            // Ore alone is not smelted: it has to be mixed with crushed charcoal first.
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("message.hand_metallurgy.furnace.needs_mix"), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.is(ModBlocks.COPPER_MIX.get())) {
             if (!level.isClientSide && core.loadOre(player)) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 1.3F);

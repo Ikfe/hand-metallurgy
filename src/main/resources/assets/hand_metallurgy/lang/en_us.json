@@ -37,5 +37,9 @@
   "message.hand_metallurgy.furnace.fused": "The crucible already holds a melt: take it out first",
   "message.hand_metallurgy.furnace.has_crucible": "There is already a crucible in the firebox",
   "message.hand_metallurgy.furnace.place_hot": "Too hot: you cannot put a crucible into a hot firebox",
-  "message.hand_metallurgy.furnace.crucible_hot": "Too hot: the crucible cannot be taken out yet"
+  "message.hand_metallurgy.furnace.crucible_hot": "Too hot: the crucible cannot be taken out yet",
+  "item.hand_metallurgy.mortar": "Mortar",
+  "item.hand_metallurgy.crushed_charcoal": "Crushed Charcoal",
+  "item.hand_metallurgy.copper_mix": "Copper-Charcoal Mix",
+  "message.hand_metallurgy.furnace.needs_mix": "The ore must be mixed with crushed charcoal first (crafting table)"
 }
